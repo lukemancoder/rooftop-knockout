@@ -102,6 +102,33 @@
   }
   @media (orientation: portrait) { .touch #rotate { display: grid; position: fixed; inset: 0; z-index: 9; place-content: center; justify-items: center; gap: 18px; text-align: center; background: #0f0826; font-size: 22px; font-weight: 700; padding: 30px; } #rotate i { width: 58px; height: 100px; border: 5px solid var(--gold); border-radius: 12px; animation: turn 2.2s ease-in-out infinite; } }
   @keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  /* ── modes ── */
+  #title .menu { grid-template-columns: 1fr 1fr; width: min(560px, 88vw); }
+  #roster { grid-template-columns: repeat(7, 1fr); }
+  .hero.locked { filter: saturate(.3); } .hero.locked b { letter-spacing: .1em; }
+  .hang { font-size: 0 !important; } .hang::before { content: ""; display: block; width: 9vh; height: 6.4vh; background: var(--c); clip-path: polygon(30% 0, 42% 12%, 58% 12%, 70% 0, 100% 22%, 88% 46%, 78% 40%, 78% 100%, 22% 100%, 22% 40%, 12% 46%, 0 22%); }
+  body:not(.teams) .team { display: none; } .team { background: var(--c); color: var(--ink); } .slot { min-height: 0; }
+  body[data-mode=arcade] :is(#slots, #stages, #stocks, #extras), body[data-mode=practice] :is(#slots, #stocks, #levels, #extras) { display: none; }
+  body:is([data-mode=arcade], [data-mode=practice]) .mid { grid-template-columns: 1fr; }
+  .stage canvas { height: 9.6vh; } .stage.locked canvas { filter: brightness(.3); } .opts { gap: 4px; } .opts .opt { padding: .32em .7em; }
+  #story, #wardrobe { background: linear-gradient(90deg, rgba(11, 6, 28, .7), rgba(11, 6, 28, .93) 52%); align-items: center; gap: 3vw; padding: 4vh 5vw; }
+  #sArt, #wArt { flex: 0 1 50%; min-width: 0; max-height: 86vh; object-fit: contain; }
+  .side { flex: 1 1 0; min-width: 0; } #sKick { font-size: clamp(13px, 2.2vh, 18px); font-weight: 600; color: var(--gold); letter-spacing: .06em; }
+  .side h2 { font-size: clamp(30px, 7vh, 62px); line-height: 1; margin: .15em 0 .4em; text-shadow: 0 .05em 0 var(--ink); text-wrap: balance; } #sText { font-size: clamp(15px, 2.7vh, 22px); line-height: 1.5; max-width: 46ch; }
+  #sDots { display: flex; gap: 8px; margin: 2.4vh 0; } #sDots i { width: 34px; height: 9px; background: rgba(255, 255, 255, .2); transform: skewX(-18deg); } #sDots .done { background: var(--gold); } #sDots .now { background: #fff; }
+  .unlocks { display: flex; flex-wrap: wrap; gap: 7px; font-size: clamp(12px, 1.9vh, 15px); font-weight: 600; } .unlocks:not(:empty) { margin: 1.8vh 0; } .unlocks b { color: var(--ink); background: var(--gold); padding: .3em .6em; } .unlocks span { background: rgba(255, 210, 74, .18); border-left: 3px solid var(--gold); padding: .3em .6em; }
+  #sButtons { display: flex; flex-wrap: wrap; gap: 9px; }
+  .wrow { display: flex; flex-wrap: wrap; gap: 7px; margin: .5em 0 2vh; } .wrow .opt { padding: .6em 1em; font-size: clamp(13px, 2.1vh, 17px); } .opt small { display: block; font-size: .72em; font-weight: 400; opacity: .8; } .opt.locked { opacity: .55; }
+  #wHint { min-height: 1.6em; color: var(--gold); font-weight: 600; } #wStats { opacity: .85; margin-bottom: 2.2vh; } .wnav { display: flex; gap: 9px; margin-top: 1.4vh; } #winner.two { font-size: clamp(26px, 5.4vh, 46px); }
+  #practice { display: none; } body[data-screen=fight][data-mode=practice] #practice { display: block; position: fixed; left: max(14px, env(safe-area-inset-left)); top: 14px; width: 270px; font-size: 14px; background: rgba(18, 11, 42, .8); border-top: 4px solid var(--gold); padding: 10px; }
+  #pMoves div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; } #pMoves span { opacity: .8; text-align: right; } #pMoves .lit { background: var(--gold); color: var(--ink); } #pMoves .lit span { opacity: 1; }
+  .pbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; } .pbtns button { background: rgba(255, 255, 255, .12); padding: 6px 7px; font-size: 12px; font-weight: 600; text-align: left; } .pbtns button:hover { background: #4a3a86; }
+  @media (max-height: 520px) {
+    #title .menu { width: min(560px, 90vw); grid-template-columns: 1fr 1fr 1fr; } #title h1 { font-size: 18vh; } #roster { grid-auto-rows: 118px; } .hang::before { width: 50px; height: 36px; } .stage canvas { height: 70px; }
+    #story, #wardrobe { padding-top: 10px; padding-bottom: 10px; } #sArt, #wArt { flex-basis: 40%; } .side { max-height: 100%; overflow: hidden auto; touch-action: pan-y; } .side h2 { font-size: 28px; } #sText { font-size: 14.5px; line-height: 1.42; } .wrow { margin-bottom: 8px; gap: 6px; } .wrow .opt { padding: .5em .8em; font-size: 13px; } #wStats { font-size: 12.5px; margin-bottom: 8px; } .unlocks:not(:empty) { margin: 8px 0; }
+    .touch[data-screen=fight][data-mode=practice] #practice { top: 8px; width: 196px; font-size: 11px; padding: 5px 7px; pointer-events: none; } .touch #pMoves div { padding: 1px 4px; } .touch .pbtns { pointer-events: auto; gap: 4px; margin-top: 5px; } .touch .pbtns button { font-size: 10.5px; padding: 6px 5px; } .touch[data-mode=practice] #stickZone { height: 48%; }
+  }
+  #ttaunt { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 64px); height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(18, 11, 42, .6); font-weight: 700; font-size: 13px; } #ttaunt.held { background: var(--gold); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -113,6 +140,7 @@
   <button class="tb" data-key="KeyG" style="--c:#ffd24a;--s:74px;--r:92px;--b:92px">Special</button>
   <button class="tb" data-key="KeyR" style="--c:#6fdf7a;--s:62px;--r:16px;--b:114px">Guard</button>
   <button class="tb classic-only" data-key="KeyT" style="--c:#c79bff;--s:62px;--r:176px;--b:92px;font-size:11px">Signature</button>
+  <button id="ttaunt" data-key="KeyE">Taunt</button>
   <button id="tpause" data-go="pause" aria-label="Pause">II</button>
 </div>
 <div id="rotate"><i></i>Turn your phone sideways to play</div>
@@ -120,33 +148,42 @@
 <section class="screen" id="title">
   <h1>ROOFTOP<span>KNOCKOUT</span></h1>
   <div class="menu">
-    <button class="btn main" data-go="select" data-first>Play</button>
+    <button class="btn main" data-go="arcade" data-first>Arcade</button>
+    <button class="btn main" data-go="versus">Versus</button>
+    <button class="btn" data-go="practice">Practice</button>
+    <button class="btn" data-go="wardrobe">Wardrobe</button>
     <button class="btn" data-go="help">How to play</button>
     <button class="btn" data-t="simple">Controls: Simple</button>
     <button class="btn" data-t="sound">Sound: On</button>
+    <button class="btn" data-t="talk">Announcer: On</button>
     <button class="btn" data-go="quit">Quit</button>
   </div>
 </section>
 
 <section class="screen" id="select">
-  <div class="bar"><h2>Choose your fighters</h2><button class="link" data-go="title">Back to title</button></div>
+  <div class="bar"><h2 id="selTitle">Choose your fighters</h2><button class="link" data-go="title">Back to title</button></div>
   <div id="roster"></div>
   <div class="mid"><div id="info"></div><div id="slots"></div></div>
-  <div class="low"><div id="stages"></div><div class="opts"><div id="levels"><label>Computer</label></div><div id="stocks"><label>Lives</label></div></div><button id="go" data-go="fight">FIGHT</button></div>
+  <div class="low"><div id="stages"></div><div class="opts"><div id="levels"><label>Computer</label></div><div id="stocks"><label>Lives</label></div><div id="extras"><label>Extras</label><button class="opt" data-t="items">Items</button><button class="opt" data-t="events">Stage events</button><button class="opt" data-t="teams">2 v 2 teams</button></div></div><button id="go" data-go="fight">FIGHT</button></div>
 </section>
 
 <section class="screen" id="fight"></section>
+<div id="practice"><div id="pMoves"></div><div class="pbtns"><button id="pDummy" data-go="pdummy"></button><button id="pFull" data-go="pfull"></button><button id="pHeal" data-go="pheal"></button><button data-go="preset">Reset damage</button></div></div>
+
+<section class="screen" id="story"><canvas id="sArt" width="760" height="620"></canvas><div class="side"><div id="sKick"></div><h2 id="sTitle"></h2><p id="sText"></p><div id="sDots"></div><div id="sExtra" class="unlocks"></div><div id="sButtons"></div></div></section>
+
+<section class="screen" id="wardrobe"><canvas id="wArt" width="760" height="620"></canvas><div class="side"><h2 id="wName"></h2><p id="wStats"></p><b>Colors</b><div id="wColors" class="wrow"></div><b>Outfits</b><div id="wOutfits" class="wrow"></div><p id="wHint"></p><div class="wnav"><button class="btn" data-go="prev">Previous</button><button class="btn" data-go="next">Next</button><button class="btn main" data-go="title" data-first>Done</button></div></div></section>
 
 <section class="screen center" id="pause"><div class="box"><h2>Paused</h2><div class="cols">
-  <div class="menu"><button class="btn main" data-go="resume" data-first>Resume</button><button class="btn" data-go="fight">Restart match</button><button class="btn" data-go="select">Change fighters</button><button class="btn" data-go="title">Title screen</button><button class="btn" data-t="simple">Controls: Simple</button><button class="btn" data-t="sound">Sound: On</button><button class="btn" data-t="bloom">Glow effects: On</button><button class="btn" data-t="calm">Screen shake: On</button><button class="btn" data-go="quit">Quit game</button></div>
+  <div class="menu"><button class="btn main" data-go="resume" data-first>Resume</button><button class="btn" data-go="again">Restart match</button><button class="btn" data-go="select">Change fighters</button><button class="btn" data-go="title">Title screen</button><button class="btn" data-t="simple">Controls: Simple</button><button class="btn" data-t="sound">Sound: On</button><button class="btn" data-t="talk">Announcer: On</button><button class="btn" data-t="bloom">Glow effects: On</button><button class="btn" data-t="calm">Screen shake: On</button><button class="btn" data-go="quit">Quit game</button></div>
   <div class="ctl"></div></div></div></section>
 
 <section class="screen center" id="help"><div class="box"><h2>How to play</h2>
-  <div class="tips"><p>Every hit raises a rival's damage number. The higher it is, the farther they fly. Knock them off the edge of the screen to take a life; the last fighter with lives wins.</p><p>Fights fill the bar under your portrait. When it glows, press <span class="simple-only">special</span><span class="classic-only">signature</span> to unleash that hero's biggest move.</p><p>Knocked off? Jump again in mid-air, then <span class="classic-only">hold up and </span>press special to climb back. You can hang from the edge of the main platform too.</p></div>
+  <div class="tips"><p>Every hit raises a rival's damage number. The higher it is, the farther they fly. Knock them off the edge of the screen to take a life; the last fighter with lives wins.</p><p>Fights fill the bar under your portrait. When it glows, press <span class="simple-only">special</span><span class="classic-only">signature</span> to unleash that hero's biggest move.</p><p>Knocked off? Jump again in mid-air, then <span class="classic-only">hold up and </span>press special to climb back. You can hang from the edge of the main platform too.</p><p>Win matches and beat arcade mode to unlock colors, outfits, a new stage and a secret fighter.</p></div>
   <p class="tips touch-only"><b>Left thumb:</b> slide to move, pull down to crouch or drop through a platform. <b>Right thumb:</b> tap Attack, Special and Jump. Tap Jump twice to go higher. Hold Guard to block.</p>
   <div class="ctl"></div><div style="display:flex;gap:10px;margin-top:16px"><button class="btn main" data-go="title" data-first>Back</button><button class="btn" data-t="simple">Controls: Simple</button></div></div></section>
 
-<section class="screen" id="results"><div><div id="winTag"></div><h2 id="winner"></h2><div id="podium"></div><div class="menu"><button class="btn main" data-go="fight" data-first>Rematch</button><button class="btn" data-go="select">Change fighters</button><button class="btn" data-go="title">Title screen</button></div></div></section>
+<section class="screen" id="results"><div><div id="winTag"></div><h2 id="winner"></h2><div id="podium"></div><div id="unlocks" class="unlocks"></div><div class="menu"><button class="btn main" data-go="again" data-first>Rematch</button><button class="btn" data-go="select">Change fighters</button><button class="btn" data-go="title">Title screen</button></div></div></section>
 
 <template id="controls"><table>
   <tr><th></th><th>Player 1</th><th>Player 2</th><th>Gamepad</th></tr>
@@ -156,6 +193,7 @@
   <tr><td>Special<span class="simple-only">: picks the best move, or your signature when the bar is full</span><span class="classic-only">, plus a direction</span></td><td><kbd>G</kbd></td><td><kbd>L</kbd></td><td><kbd>B</kbd></td></tr>
   <tr><td>Guard, or dodge with a direction</td><td><kbd>R</kbd></td><td><kbd>I</kbd></td><td>Shoulder</td></tr>
   <tr><td>Signature (full bar)</td><td><kbd>T</kbd></td><td><kbd>O</kbd></td><td><kbd>Y</kbd></td></tr>
+  <tr><td>Taunt (fills your bar a little)</td><td><kbd>E</kbd></td><td><kbd>U</kbd></td><td>Back</td></tr>
   <tr><td>Pause / mute / full screen</td><td colspan="3"><kbd>Esc</kbd> &nbsp; <kbd>M</kbd> &nbsp; <kbd>F11</kbd></td></tr>
 </table></template>
 <script>for (const d of document.querySelectorAll('.ctl')) d.append(document.getElementById('controls').content.cloneNode(true));</script>
@@ -164,8 +202,11 @@
 <script src="js/rig.js"></script>
 <script src="js/heroes.js"></script>
 <script src="js/heroes2.js"></script>
+<script src="js/heroes3.js"></script>
 <script src="js/stages.js"></script>
+<script src="js/extras.js"></script>
 <script src="js/fight.js"></script>
+<script src="js/modes.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

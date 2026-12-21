@@ -387,7 +387,7 @@ function strike(f, x, big) {     // a warning flicker, then the bolt
 }
 
 function mirrorImage(f, i) {
-  const p = new Fighter(f.def, f.slot, 0), side = i % 2 ? 1 : -1, x = clamp(f.x + side * (70 + i * 62), -M.hw + 30, M.hw - 30); p.c = f.c; p.live = false; p.x = p.px = x; p.y = p.py = f.gnd ? f.y : Math.min(f.y, 0); if (f.gnd && Math.abs(x) <= M.hw && !(f.plat && f.plat.main)) p.y = p.py = 0;
+  const p = new Fighter(f.def, f.slot, 0), side = i % 2 ? 1 : -1, x = clamp(f.x + side * (70 + i * 62), -M.hw + 30, M.hw - 30); p.c = f.c; p.outfit = f.outfit; p.live = false; p.x = p.px = x; p.y = p.py = f.gnd ? f.y : Math.min(f.y, 0); if (f.gnd && Math.abs(x) <= M.hw && !(f.plat && f.plat.main)) p.y = p.py = 0;
   M.spawn({ owner: f, x: p.x, y: p.y, life: 190, noHit: true, wait: 26 + i * 17,
     step(e) {
       p.px = p.x; p.py = p.y; p.pfv = p.fv; p.pgv = p.gv; p.pspin = p.spin; for (const k of POSE_KEYS) p.ppose[k] = p.pose[k]; p.t++;

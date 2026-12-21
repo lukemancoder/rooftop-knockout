@@ -47,8 +47,8 @@ function hueShift(hex, deg) {
 const Keys = { down: new Set(), latch: new Set() };
 // Each player's four action keys form a 2x2 square: R T / F G and I O / K L.
 const SCHEMES = [
-  { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', jump: 'Space', atk: 'KeyF', spc: 'KeyG', grd: 'KeyR', sig: 'KeyT' },
-  { l: 'ArrowLeft', r: 'ArrowRight', u: 'ArrowUp', d: 'ArrowDown', jump: 'Enter', atk: 'KeyK', spc: 'KeyL', grd: 'KeyI', sig: 'KeyO' },
+  { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', jump: 'Space', atk: 'KeyF', spc: 'KeyG', grd: 'KeyR', sig: 'KeyT', tnt: 'KeyE' },
+  { l: 'ArrowLeft', r: 'ArrowRight', u: 'ArrowUp', d: 'ArrowDown', jump: 'Enter', atk: 'KeyK', spc: 'KeyL', grd: 'KeyI', sig: 'KeyO', tnt: 'KeyU' },
 ];
 addEventListener('keydown', e => {
   if (!e.repeat) { Keys.down.add(e.code); Keys.latch.add(e.code); }
@@ -56,14 +56,14 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => Keys.down.delete(e.code));
 addEventListener('blur', () => Keys.down.clear());
 
-const newInput = () => ({ x: 0, y: 0, jump: false, atk: false, spc: false, grd: false, sig: false });
+const newInput = () => ({ x: 0, y: 0, jump: false, atk: false, spc: false, grd: false, sig: false, tnt: false });
 function readKeys(inp, s) {
   const k = c => Keys.down.has(c) || Keys.latch.has(c);
   if (k(s.l)) inp.x -= 1;
   if (k(s.r)) inp.x += 1;
   if (k(s.u)) { inp.y -= 1; inp.jump = true; }
   if (k(s.d)) inp.y += 1;
-  for (const b of ['jump', 'atk', 'spc', 'grd', 'sig']) if (k(s[b])) inp[b] = true;
+  for (const b of ['jump', 'atk', 'spc', 'grd', 'sig', 'tnt']) if (k(s[b])) inp[b] = true;
 }
 const getPads = () => [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected);
 function readPad(inp, p) {
@@ -79,6 +79,7 @@ function readPad(inp, p) {
   if (b(2)) inp.atk = true;
   if (b(1)) inp.spc = true;
   if (b(3)) inp.sig = true;
+  if (b(8)) inp.tnt = true;
   if (b(4) || b(5) || b(6) || b(7)) inp.grd = true;
 }
 // Human number `n` of `total`. Spare keyboards go to player 1; if there are
@@ -110,6 +111,7 @@ const Snd = {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.next = ac.currentTime + .1;
     setInterval(() => this.tickMusic(), 60);
+    if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch { /* optional */ } }   // iPhones only allow speech after a tap
   },
   toggle() {
     this.muted = !this.muted;
@@ -161,33 +163,37 @@ const Snd = {
       case 'count': this.tone('triangle', 392, 392, .18, .24); break;
     }
   },
-  // A little step sequencer. Chord roots are semitone offsets from D.
+  // A spoken announcer, using whichever voice is built into the device.
+  talk: true, voice: undefined,
+  say(text, rate = 1.15) {
+    const sy = window.speechSynthesis; if (!sy || !this.talk || this.muted) return;
+    try { if (this.voice === undefined) { const v = sy.getVoices().filter(v => v.localService && /^en/i.test(v.lang)); if (v.length) this.voice = v.find(v => /david|daniel|mark|george|aaron|fred/i.test(v.name)) || v[0]; } sy.cancel(); const u = new SpeechSynthesisUtterance(text); if (this.voice) u.voice = this.voice; u.pitch = .55; u.rate = rate; u.volume = .9; sy.speak(u); } catch { /* no voices on this device */ }
+  },
+  // A little step sequencer. Chord roots are semitone offsets from D; k, s and h
+  // are the 16-step kick, snare and hat patterns; lead plays from bar 5 on.
+  SONGS: {
+    menu: { bpm: 96, roots: [0, 5, 3, -2], arp: [0, 7, 12, 15, 19, 15, 12, 7], arpT: 'triangle', arpV: .2, long: 5, sub: 1 },
+    crown: { bpm: 142, roots: [0, 0, -4, -2, 0, 3, -5, -2], arp: [0, 12, 7, 15, 12, 19, 7, 14], arpT: 'square', arpV: .08, k: 'x.....x...x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', b: 'x.xxx.xxx.xxx.xx', lead: [[0, 0], [3, 3], [6, 7], [8, 5], [11, 3], [14, 10]], pad: [0, 7, 15] },
+    terrace: { bpm: 116, roots: [0, 5, -3, 2, 0, 5, 7, 2], arp: [0, 4, 7, 9, 12, 16, 9, 7], arpT: 'triangle', arpV: .17, k: 'x.......x.x.....', s: '....x.......x..x', h: '..x...x...x...x.', b: 'x...x.x.x...x...', bT: 'triangle', lead: [[0, 16], [4, 14], [6, 12], [8, 9], [12, 12]], leadT: 'sine', pad: [0, 4, 9] },
+    skyhook: { bpm: 154, roots: [0, 0, 1, 0, 0, 0, 3, 1], arp: [0, 0, 12, 0, 7, 0, 13, 12], arpT: 'sawtooth', arpV: .055, k: 'x..x..x.x..x..x.', s: '....x.......x.x.', h: 'xxxxxxxxxxxxxxxx', b: 'xxx.xxx.xxx.xxxx', clang: 'x.......x..x....', lead: [[0, 12], [2, 13], [4, 12], [8, 7], [10, 8], [12, 7]], leadT: 'square', pad: [0, 7] },
+    penthouse: { bpm: 126, roots: [0, -2, -4, -5, 0, -2, 1, -5], arp: [0, 3, 7, 11, 12, 11, 7, 3], arpT: 'square', arpV: .07, k: 'x..x....x..x..x.', s: '....x..x....x...', h: 'x..xx..xx..xx..x', b: 'x..xx.x.x..xx.xx', lead: [[0, 12], [3, 11], [6, 7], [9, 8], [12, 11], [14, 14]], leadT: 'sawtooth', leadV: .1, pad: [0, 3, 7, 11] },
+  },
   tickMusic() {
-    const ac = this.ac, m = this.musicOn;
-    if (!m || ac.state !== 'running') { this.next = ac.currentTime + .1; return; }
+    const ac = this.ac, song = this.SONGS[this.musicOn];
+    if (!song || ac.state !== 'running') { this.next = ac.currentTime + .1; return; }
     if (this.next < ac.currentTime - .5) this.next = ac.currentTime + .05;
-    const song = m === 'menu'
-      ? { bpm: 96, roots: [0, 5, 3, -2], shape: [0, 7, 12, 15, 19, 15, 12, 7], drums: false }
-      : { bpm: 142, roots: [0, 0, -4, -2, 0, 3, -5, -2], shape: [0, 12, 7, 15, 12, 19, 7, 14], drums: true };
-    const s16 = 60 / song.bpm / 4, hz = n => 146.83 * 2 ** (n / 12);
+    if (this.last !== this.musicOn) { this.last = this.musicOn; this.step = 0; }
+    const s16 = 60 / song.bpm / 4, hz = n => 146.83 * 2 ** (n / 12), on = (p, b) => p && p[b] === 'x', m = this.mus;
     while (this.next < ac.currentTime + .18) {
       const w = this.next - ac.currentTime, i = this.step++, bar = (i >> 4) % song.roots.length, r = song.roots[bar], b = i & 15;
-      if (song.drums) {
-        if (b === 0 || b === 6 || b === 10) this.tone('sine', 150, 40, .16, 1, w, this.mus);
-        if (b === 4 || b === 12) { this.hiss(1900, 900, .6, .13, .6, w, 'bandpass', this.mus); this.tone('triangle', 210, 120, .08, .4, w, this.mus); }
-        if (b % 2 === 0) this.hiss(8000, 7000, .8, b % 4 === 2 ? .07 : .03, .2, w, 'highpass', this.mus);
-        if (b % 4 !== 1) this.tone('sawtooth', hz(r - 24), hz(r - 24), s16 * .9, .34, w, this.mus);
-        this.tone('square', hz(r + song.shape[(i * 3) & 7]), hz(r + song.shape[(i * 3) & 7]), s16 * .8, .08, w, this.mus);
-        if (b === 0) [0, 7, 15].forEach(n => this.tone('sawtooth', hz(r + n), hz(r + n), s16 * 11, .06, w, this.mus));
-        if (bar >= 4 && [0, 3, 6, 8, 11, 14].includes(b)) {
-          const n = r + 12 + [0, 3, 7, 5, 3, 10][[0, 3, 6, 8, 11, 14].indexOf(b)];
-          this.tone('triangle', hz(n), hz(n), s16 * 2.4, .24, w, this.mus);
-        }
-      } else if (b % 2 === 0) {
-        const n = r + song.shape[(b / 2 + bar) & 7];
-        this.tone('triangle', hz(n), hz(n), s16 * 5, .2, w, this.mus);
-        if (b === 0) this.tone('sine', hz(r - 12), hz(r - 12), s16 * 15, .4, w, this.mus);
-      }
+      if (on(song.k, b)) this.tone('sine', 150, 40, .16, 1, w, m);
+      if (on(song.s, b)) { this.hiss(1900, 900, .6, .13, .6, w, 'bandpass', m); this.tone('triangle', 210, 120, .08, .4, w, m); }
+      if (on(song.h, b)) this.hiss(8000, 7000, .8, b % 4 === 2 ? .07 : .03, .2, w, 'highpass', m);
+      if (on(song.clang, b)) { this.tone('square', 830, 790, .09, .09, w, m); this.tone('triangle', 1270, 1180, .16, .12, w, m); }
+      if (on(song.b, b)) this.tone(song.bT || 'sawtooth', hz(r - 24), hz(r - 24), s16 * .9, song.bT ? .7 : .34, w, m);
+      if (!song.sub || b % 2 === 0) { const n = r + song.arp[(song.sub ? b / 2 + bar : i * 3) & 7]; this.tone(song.arpT, hz(n), hz(n), s16 * (song.long || .8), song.arpV, w, m); }
+      if (b === 0) { if (song.sub) this.tone('sine', hz(r - 12), hz(r - 12), s16 * 15, .4, w, m); for (const n of song.pad || []) this.tone('sawtooth', hz(r + n), hz(r + n), s16 * 11, .05, w, m); }
+      if (song.lead && bar >= 4) for (const [at, n] of song.lead) if (at === b) this.tone(song.leadT || 'triangle', hz(r + 12 + n), hz(r + 12 + n), s16 * 2.4, song.leadV || .2, w, m);
       this.next += s16;
     }
   },
