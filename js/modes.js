@@ -58,7 +58,7 @@ const Arcade = {
     const R = this.ladder[this.r], F = R.foes.map(i => HEROES[i]), me = HEROES[this.hero], names = F.map(h => h.name).join(' & ');
     const text = R.boss ? 'The elevator doors open on the very last floor. "You are late with the rent," says a voice like a slamming door.' : R.mirror ? 'The windows are so clean up here that your reflection steps right out of one. It does not look friendly.' : R.ally ? `${HEROES[R.ally].name} is heading the same way, and has decided you could use a hand.` : `${names} is not letting anybody past without a fight. "${STYLE[F[0].id].say}"`;
     this.story(me.name + ' vs ' + names, text, [[this.hero, 0], ...(R.ally !== undefined ? [[R.ally, 0]] : []), ...R.foes.map(i => [i, 1])], [['Fight', () => this.fight()], ['Quit arcade', () => this.quit()]], `${ROUND_NAMES[this.r]}  ·  ${STAGES[R.stage].name}`);
-    if (R.boss) Snd.say('the landlord', .95);
+    if (R.boss) Snd.say('landlord');
   },
   fight() {
     const R = this.ladder[this.r], k = this.look(), boss = !!R.boss;
@@ -70,7 +70,7 @@ const Arcade = {
     if (!won) { this.tries++; this.story('Knocked down', 'You hit the awning, bounce twice, and land in a cart of oranges. The elevator is still working.', [[this.hero, 0]], [['Try again', () => this.fight()], ['Quit arcade', () => this.quit()]], ROUND_NAMES[this.r]); return; }
     const id = HEROES[this.hero].id, fresh = Progress.won(id); this.r++;
     if (this.r < this.ladder.length) { this.versus(); if (fresh.length) $('#sExtra').innerHTML = unlockHtml(fresh); return; }
-    fresh.push(...Progress.beat(id, this.level)); this.on = false; Snd.say('champion of the rooftops', 1);
+    fresh.push(...Progress.beat(id, this.level)); this.on = false; Snd.say('champion');
     this.story(HEROES[this.hero].name, TALES[id][1], [[this.hero, 0, 'win']], [['Title screen', () => UI.title()], ['Play again', () => UI.select('arcade')], ['Wardrobe', () => UI.wardrobe(this.hero)]], this.tries ? `CHAMPION  ·  ${this.tries} ${this.tries === 1 ? 'retry' : 'retries'}` : 'CHAMPION  ·  NEVER BEATEN', unlockHtml(fresh));
   },
   quit() { this.on = false; UI.title(); },

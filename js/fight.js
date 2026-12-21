@@ -402,7 +402,7 @@ const M = {
   },
   spawn(o) { const e = Object.assign({ t: 0, vx: 0, vy: 0, g: 0, life: 60, hm: new Map(), n: 0 }, o); e.px = e.x; e.py = e.y; this.ents.push(e); return e; },
   stopTime(f, n) { this.stop = { f, n, max: n }; },
-  cineStart(f) { f.endMove(); f.set('cine'); f.meter = 0; f.sigT = 420; this.cine = { f, t: 0, max: 58 }; Snd.play('cine'); if (!this.demo) Snd.say(f.def.sigName.toLowerCase()); this.banner = { a: f.def.sigName, b: f.def.name, c: f.def.col, t: 0, max: 78 }; },
+  cineStart(f) { f.endMove(); f.set('cine'); f.meter = 0; f.sigT = 420; this.cine = { f, t: 0, max: 58 }; Snd.play('cine'); if (!this.demo) Snd.say('sig-' + f.def.id); this.banner = { a: f.def.sigName, b: f.def.name, c: f.def.col, t: 0, max: 78 }; },
   koFx(f, side) {
     const x = clamp(f.x, -this.bx, this.bx), y = clamp(f.y - 40, this.bt, this.bb); this.kofx.push({ x, y, a: Math.atan2(-130 - y, -x), t: 0, c: f.def.col }); Snd.play('ko'); this.shake = 26; this.flash = .5;
     const a = Math.atan2(-130 - y, -x); FX.burst(60, x, y, { ang: a, spread: .45, s0: 8, s1: 38, c: [f.def.col, '#ffffff', light(f.def.col, .5)], size: 9, life: 50 }); FX.burst(30, x, y, { type: 'spark', ang: a, spread: .7, s0: 12, s1: 40, c: '#ffffff', size: 4, life: 40 });
@@ -419,7 +419,7 @@ const M = {
       if (c.t >= c.max) { this.cine = null; if (f.live && f.state === 'cine') { FX.ring(f.x, f.y - 55, 240, f.def.col, 22, 14); f.start(f.def.moves.sig); } } return;
     }
     if (this.slow > 0) { this.slow--; if (this.tick % 3) { this.hold(); return; } }
-    if (this.phase === 'count') { this.pt++; if (this.pt % 40 === 1 && this.pt < 121) { Snd.play('count'); Snd.say(['three', 'two', 'one'][this.pt / 40 | 0], 1.5); } if (this.pt > 120) { this.phase = 'play'; this.pt = 0; Snd.play('go'); Snd.say('fight!', 1.3); } }
+    if (this.phase === 'count') { this.pt++; if (this.pt % 40 === 1 && this.pt < 121) { Snd.play('count'); Snd.say(['three', 'two', 'one'][this.pt / 40 | 0]); } if (this.pt > 120) { this.phase = 'play'; this.pt = 0; Snd.play('go'); Snd.say('fight'); } }
     if (this.phase === 'over') { this.pt++; if (this.pt < 70 && this.tick % 3) { this.hold(); return; } }
     if (this.dark && --this.dark.n <= 0) this.dark = null;
     const frozen = this.stop;
@@ -435,7 +435,7 @@ const M = {
     const A = this.fighters; for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i], b = A[j], d = b.x - a.x; if (a.live && b.live && a.gnd && b.gnd && !this.stop && Math.abs(d) < 34 && Math.abs(a.y - b.y) < 40 && a.state !== 'roll' && b.state !== 'roll') { const m = (34 - Math.abs(d)) * .09 * (sign(d) || 1); if (Math.abs(a.x - m) < this.hw - 6 || a.plat !== this.plats[0]) a.x -= m; if (Math.abs(b.x + m) < this.hw - 6 || b.plat !== this.plats[0]) b.x += m; } }
     Items.step(); Events.step(); if (this.cfg.practice) Practice.step(); if (this.note && --this.note.t <= 0) this.note = null;
     this.stepEnts(); FX.step(); const mote = this.stage.mote(this.tick); if (mote) FX.add(mote); for (const k of this.kofx) k.t++; this.kofx = this.kofx.filter(k => k.t < 46);
-    if (this.phase === 'play' && !this.demo && new Set(A.filter(f => f.live).map(f => f.team)).size <= 1) { this.phase = 'over'; this.pt = 0; this.winner = A.find(f => f.live && f.human >= 0) || A.find(f => f.live) || A[0]; Snd.say('knockout!', 1); this.banner = { a: 'KNOCKOUT!', b: 'MATCH OVER', c: this.winner.def.col, t: 0, max: 130 }; }
+    if (this.phase === 'play' && !this.demo && new Set(A.filter(f => f.live).map(f => f.team)).size <= 1) { this.phase = 'over'; this.pt = 0; this.winner = A.find(f => f.live && f.human >= 0) || A.find(f => f.live) || A[0]; Snd.say('knockout'); this.banner = { a: 'KNOCKOUT!', b: 'MATCH OVER', c: this.winner.def.col, t: 0, max: 130 }; }
     if (this.demo) for (const f of A) { if (!f.live) { f.live = true; f.stocks = 9; f.respawn = 60; } }
     if (this.phase === 'over' && this.pt === 90 && this.winner.gnd && this.winner.state === 'free') this.winner.set('win');
   },
@@ -457,7 +457,7 @@ const M = {
     const c = this.cam, W = View.w, H = View.h; if (this.cine) { const f = this.cine.f; c.x += (f.x + f.dir * 40 - c.x) * .16; c.y += (f.y - 62 - c.y) * .16; c.z += (2.1 - c.z) * .13; return; }
     let a = 1e9, b = -1e9, t = 1e9, d = -1e9; for (const f of this.fighters) if (f.live && f.state !== 'dead') { const x = clamp(f.x + f.vx * 5, -860, 860), y = clamp(f.y, -700, 330); a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y - 110); d = Math.max(d, y); }
     if (a > b) { a = -300; b = 300; t = -300; d = 0; } const w = this.phase === 'over' && this.pt > 70;
-    const z = clamp(Math.min(W / (b - a + (w ? 420 : 560)), H / (d - t + (w ? 260 : 400))), .56, w ? 1.75 : 1.32); c.x += ((a + b) / 2 * .92 + (w ? W * .2 / c.z : 0) - c.x) * .075; c.y += ((t + d) / 2 + 34 - c.y) * .075; c.z += (z - c.z) * .05;
+    const z = clamp(Math.min(W / (b - a + (w ? 420 : 560)), H / (d - t + (w ? 260 : 400))), .56, w ? 1.75 : 1.32); c.x += ((a + b) / 2 * .92 + (w ? W * .2 / c.z : this.demo && Touch.on && UI.screen === 'title' ? -W * .23 / c.z : 0) - c.x) * .075; c.y += ((t + d) / 2 + 34 - c.y) * .075; c.z += (z - c.z) * .05;
   },
   draw(g, W, H, al) {
     this.al = al; const cam = { x: lerp(this.pcam.x, this.cam.x, al), y: lerp(this.pcam.y, this.cam.y, al), z: lerp(this.pcam.z, this.cam.z, al) }; if (this.shake > .4 && !UI.calm) { cam.x += rand(-1, 1) * this.shake * .55; cam.y += rand(-1, 1) * this.shake * .55; }

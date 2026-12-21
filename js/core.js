@@ -111,7 +111,6 @@ const Snd = {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.next = ac.currentTime + .1;
     setInterval(() => this.tickMusic(), 60);
-    if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch { /* optional */ } }   // iPhones only allow speech after a tap
   },
   toggle() {
     this.muted = !this.muted;
@@ -163,11 +162,18 @@ const Snd = {
       case 'count': this.tone('triangle', 392, 392, .18, .24); break;
     }
   },
-  // A spoken announcer, using whichever voice is built into the device.
-  talk: true, voice: undefined,
-  say(text, rate = 1.15) {
-    const sy = window.speechSynthesis; if (!sy || !this.talk || this.muted) return;
-    try { if (this.voice === undefined) { const v = sy.getVoices().filter(v => v.localService && /^en/i.test(v.lang)); if (v.length) this.voice = v.find(v => /david|daniel|mark|george|aaron|fred/i.test(v.name)) || v[0]; } sy.cancel(); const u = new SpeechSynthesisUtterance(text); if (this.voice) u.voice = this.voice; u.pitch = .55; u.rate = rate; u.volume = .9; sy.speak(u); } catch { /* no voices on this device */ }
+  // The announcer: recorded clips from voice.js, played like any other sound,
+  // so it works the same on every device and offline.
+  talk: true, clips: {}, line: null,
+  say(key) {
+    const ac = this.ac, at = VOICE.clips[key]; if (!ac || !this.talk || !at) return false;
+    if (!this.raw) { const b = atob(VOICE.data); this.raw = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) this.raw[i] = b.charCodeAt(i); }
+    let buf = this.clips[key]; if (!buf) { buf = this.clips[key] = ac.createBuffer(1, at[1], VOICE.rate); const d = buf.getChannelData(0); for (let i = 0; i < at[1]; i++) { const v = this.raw[at[0] + i] / 127.5 - 1; d[i] = Math.sign(v) * (256 ** Math.abs(v) - 1) / 255; } }
+    const t = ac.currentTime, g = ac.createGain(), echo = ac.createDelay(.5), wet = ac.createGain(); if (this.line) { try { this.line.stop(); } catch { /* already finished */ } }
+    const s = this.line = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = .94; g.gain.value = 1.35; echo.delayTime.value = .11; wet.gain.value = .28;
+    s.connect(g); g.connect(this.master); g.connect(echo); echo.connect(wet); wet.connect(this.master); s.start(t);
+    const m = this.mus.gain, n = buf.duration / .94; m.cancelScheduledValues(t); m.setTargetAtTime(.12, t, .03); m.setTargetAtTime(.3, t + n, .2);   // dip the music under the voice
+    return true;
   },
   // A little step sequencer. Chord roots are semitone offsets from D; k, s and h
   // are the 16-step kick, snare and hat patterns; lead plays from bar 5 on.

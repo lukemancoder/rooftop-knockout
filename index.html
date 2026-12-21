@@ -129,6 +129,15 @@
     .touch[data-screen=fight][data-mode=practice] #practice { top: 8px; width: 196px; font-size: 11px; padding: 5px 7px; pointer-events: none; } .touch #pMoves div { padding: 1px 4px; } .touch .pbtns { pointer-events: auto; gap: 4px; margin-top: 5px; } .touch .pbtns button { font-size: 10.5px; padding: 6px 5px; } .touch[data-mode=practice] #stickZone { height: 48%; }
   }
   #ttaunt { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 64px); height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(18, 11, 42, .6); font-weight: 700; font-size: 13px; } #ttaunt.held { background: var(--gold); color: var(--ink); }
+  #settings .box { width: min(560px, 90vw); } #settings .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  /* phone title: one big button, three modes, two quiet links */
+  .touch #title { justify-content: center; background: linear-gradient(90deg, rgba(11, 6, 28, .94) 0%, rgba(11, 6, 28, .82) 40%, transparent 62%); }
+  .touch #title h1 { font-size: min(19vh, 9.4vw); margin: 0 0 2.6vh; }
+  .touch #title .menu { grid-template-columns: repeat(6, 1fr); width: min(390px, 48vw); gap: 8px; }
+  .touch #title .btn { grid-column: span 2; padding: .8em .3em; font-size: 15px; text-align: center; border-left: 0; background: rgba(120, 96, 200, .34); }
+  .touch #title .btn.main { grid-column: 1 / -1; padding: .55em; font-size: 25px; background: var(--gold); color: var(--ink); }
+  .touch #title :is([data-go=help], [data-go=settings]) { grid-column: span 3; background: none; padding: .6em; font-weight: 600; opacity: .85; text-decoration: underline; text-underline-offset: 4px; }
+  .touch #title .btn:is(:hover, :focus-visible) { transform: none; } .touch #title .btn:not(.main):is(:hover, :focus-visible) { color: #fff; } .touch .keys-only { display: none !important; }
 </style>
 </head>
 <body>
@@ -149,13 +158,14 @@
   <h1>ROOFTOP<span>KNOCKOUT</span></h1>
   <div class="menu">
     <button class="btn main" data-go="arcade" data-first>Arcade</button>
-    <button class="btn main" data-go="versus">Versus</button>
+    <button class="btn" data-go="versus">Versus</button>
     <button class="btn" data-go="practice">Practice</button>
     <button class="btn" data-go="wardrobe">Wardrobe</button>
     <button class="btn" data-go="help">How to play</button>
-    <button class="btn" data-t="simple">Controls: Simple</button>
-    <button class="btn" data-t="sound">Sound: On</button>
-    <button class="btn" data-t="talk">Announcer: On</button>
+    <button class="btn keys-only" data-t="simple">Controls: Simple</button>
+    <button class="btn keys-only" data-t="sound">Sound: On</button>
+    <button class="btn keys-only" data-t="talk">Announcer: On</button>
+    <button class="btn touch-only" data-go="settings">Settings</button>
     <button class="btn" data-go="quit">Quit</button>
   </div>
 </section>
@@ -178,6 +188,8 @@
   <div class="menu"><button class="btn main" data-go="resume" data-first>Resume</button><button class="btn" data-go="again">Restart match</button><button class="btn" data-go="select">Change fighters</button><button class="btn" data-go="title">Title screen</button><button class="btn" data-t="simple">Controls: Simple</button><button class="btn" data-t="sound">Sound: On</button><button class="btn" data-t="talk">Announcer: On</button><button class="btn" data-t="bloom">Glow effects: On</button><button class="btn" data-t="calm">Screen shake: On</button><button class="btn" data-go="quit">Quit game</button></div>
   <div class="ctl"></div></div></div></section>
 
+<section class="screen center" id="settings"><div class="box"><h2>Settings</h2><div class="menu"><button class="btn" data-t="simple">Controls: Simple</button><button class="btn" data-t="sound">Sound: On</button><button class="btn" data-t="talk">Announcer: On</button><button class="btn" data-t="calm">Screen shake: On</button><button class="btn" data-t="bloom">Glow effects: On</button></div><button class="btn main" data-go="title" data-first>Done</button></div></section>
+
 <section class="screen center" id="help"><div class="box"><h2>How to play</h2>
   <div class="tips"><p>Every hit raises a rival's damage number. The higher it is, the farther they fly. Knock them off the edge of the screen to take a life; the last fighter with lives wins.</p><p>Fights fill the bar under your portrait. When it glows, press <span class="simple-only">special</span><span class="classic-only">signature</span> to unleash that hero's biggest move.</p><p>Knocked off? Jump again in mid-air, then <span class="classic-only">hold up and </span>press special to climb back. You can hang from the edge of the main platform too.</p><p>Win matches and beat arcade mode to unlock colors, outfits, a new stage and a secret fighter.</p></div>
   <p class="tips touch-only"><b>Left thumb:</b> slide to move, pull down to crouch or drop through a platform. <b>Right thumb:</b> tap Attack, Special and Jump. Tap Jump twice to go higher. Hold Guard to block.</p>
@@ -197,6 +209,7 @@
   <tr><td>Pause / mute / full screen</td><td colspan="3"><kbd>Esc</kbd> &nbsp; <kbd>M</kbd> &nbsp; <kbd>F11</kbd></td></tr>
 </table></template>
 <script>for (const d of document.querySelectorAll('.ctl')) d.append(document.getElementById('controls').content.cloneNode(true));</script>
+<script src="js/voice.js"></script>
 <script src="js/core.js"></script>
 <script src="js/touch.js"></script>
 <script src="js/rig.js"></script>
