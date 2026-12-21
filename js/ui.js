@@ -1,0 +1,137 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const canvas = $('#game'), G = canvas.getContext('2d', { alpha: false });
+const FONT = 'Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif';
+
+// The game world is always 720 units tall; width follows the window shape.
+const View = { w: 1280, h: 720, k: 1 };
+const bloomC = document.createElement('canvas'), bloomG = bloomC.getContext('2d');
+const CAN_BLOOM = typeof bloomG.filter === 'string';   // Safari has no canvas filters
+function resize() {
+  const r = Math.min(devicePixelRatio || 1, 2), cap = Math.min(1, (Touch.on ? 780 : 1440) / (innerHeight * r));
+  canvas.width = Math.round(innerWidth * r * cap); canvas.height = Math.round(innerHeight * r * cap);
+  View.k = canvas.height / 720; View.w = canvas.width / View.k; bloomC.width = Math.round(View.w / 4); bloomC.height = 180;
+}
+addEventListener('resize', resize); resize();
+
+const UI = {
+  screen: 'title', bloom: true, calm: false, simple: true, paused: false, sel: 0,
+  slots: [{ kind: 'human', hero: 0 }, { kind: 'cpu', hero: 1 }, { kind: 'off', hero: 3 }, { kind: 'off', hero: 5 }], stage: 0, level: 2, stocks: 3,
+  load() { try { const s = JSON.parse(localStorage.getItem('zenith') || '{}'); for (const k of ['bloom', 'calm', 'simple', 'stage', 'level', 'stocks']) if (k in s) this[k] = s[k]; if (Array.isArray(s.slots) && s.slots.length === 4 && s.slots.every(q => q.hero === -1 || HEROES[q.hero])) this.slots = s.slots; if (s.muted) Snd.muted = true; } catch { /* first run */ } if (!STAGES[this.stage]) this.stage = 0; },
+  save() { try { localStorage.setItem('zenith', JSON.stringify({ bloom: this.bloom, calm: this.calm, simple: this.simple, stage: this.stage, level: this.level, stocks: this.stocks, slots: this.slots, muted: Snd.muted })); } catch { /* storage is optional */ } },
+  show(id) {
+    this.screen = id; document.body.dataset.screen = id; if (Touch.on) Touch.release(); for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
+    Snd.musicOn = id === 'fight' || id === 'pause' ? 'fight' : 'menu';
+    const f = document.querySelector('#' + id + ' [data-first]'); if (f) f.focus();
+  },
+  attract() { M.begin({ demo: true, stage: Math.random() * 3 | 0, level: 4, stocks: 9, slots: HEROES.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 3).map(hero => ({ hero })) }); },
+  title() { this.paused = false; this.attract(); this.show('title'); },
+  select() { this.paused = false; if (!M.demo) this.attract(); this.show('select'); this.refresh(); },
+  fight() {
+    const slots = this.slots.filter(s => s.kind !== 'off').map(s => ({ hero: s.hero < 0 ? Math.random() * HEROES.length | 0 : s.hero, human: s.kind === 'human' }));
+    if (slots.length < 2) return; this.save(); this.paused = false; document.activeElement && document.activeElement.blur(); M.begin({ slots, stage: this.stage, level: this.level, stocks: this.stocks }); this.show('fight'); Keys.latch.clear();
+  },
+  pause(on) { if (this.screen !== 'fight' && this.screen !== 'pause') return; this.paused = on; this.show(on ? 'pause' : 'fight'); if (!on) document.activeElement.blur(); },
+  results() {
+    const w = M.winner, box = $('#podium'); $('#winner').textContent = w.def.name; $('#winner').style.color = w.def.col; $('#winTag').textContent = w.tag + ' WINS';
+    box.innerHTML = ''; for (const f of [...M.fighters].sort((a, b) => b.stocks - a.stocks || b.kos - a.kos)) { const r = el('div', 'row', `<b style="color:${SLOT_COL[f.slot]}">${f.tag}</b><i>${f.def.name}</i><span><em>${f.kos}</em> KOs</span><span><em>${f.falls}</em> falls</span><span><em>${Math.round(f.dealt)}</em> damage</span>`); r.prepend(f.portrait); box.append(r); }
+    this.show('results');
+  },
+  // ── fighter select ──
+  build() {
+    const grid = $('#roster'); HEROES.forEach((h, i) => { const b = el('button', 'hero', `<canvas width="220" height="230"></canvas><b>${h.name}</b><small>${h.role}</small>`); b.style.setProperty('--c', h.col); if (!i) b.dataset.first = 1; b.onclick = () => { this.slots[this.sel].hero = i; Snd.play('ui'); this.refresh(); }; b.onfocus = b.onmouseenter = () => { if (!Touch.on) this.info(i); }; grid.append(b); const f = new Fighter(h, 0, 0); f.live = false; f.tick = i * 13; b._f = f; b._g = b.querySelector('canvas').getContext('2d'); });
+    this.cards = [...grid.children]; const rnd = this.rnd = el('button', 'hero random', '<strong>?</strong><b>RANDOM</b><small>Surprise me</small>'); rnd.style.setProperty('--c', '#ffd24a'); rnd.onclick = () => { this.slots[this.sel].hero = -1; Snd.play('ui'); this.refresh(); }; rnd.onfocus = rnd.onmouseenter = () => { if (!Touch.on) this.info(-1); }; grid.append(rnd); const sb = $('#slots');
+    this.slots.forEach((s, i) => { const d = el('div', 'slot'); d.style.setProperty('--c', SLOT_COL[i]); const p = el('button', 'pick', '<canvas width="96" height="96"></canvas><span></span>'), k = el('button', 'kind'); p.onclick = () => { this.sel = i; if (this.slots[i].kind === 'off') this.slots[i].kind = 'cpu'; Snd.play('ui'); this.refresh(); }; k.onclick = () => { const o = i === 0 ? ['human', 'cpu'] : (i === 1 ? ['cpu', 'human'] : ['off', 'cpu', 'human']).filter(k => k !== 'human' || !Touch.on || getPads().length), q = this.slots[i]; q.kind = o[(o.indexOf(q.kind) + 1) % o.length]; if (q.kind !== 'off') this.sel = i; Snd.play('ui'); this.refresh(); }; d.append(p, k); sb.append(d); });
+    const st = $('#stages'); STAGES.forEach((s, i) => { const b = el('button', 'stage', `<span>${s.name}</span>`); b.prepend(Stage.thumb(s, 208, 104)); b.onclick = () => { this.stage = i; Snd.play('ui'); this.refresh(); }; st.append(b); });
+    const opt = (id, arr, key) => { const r = $(id); arr.forEach(([v, n]) => { const b = el('button', 'opt', n); b._v = v; b.onclick = () => { this[key] = v; Snd.play('ui'); this.refresh(); }; r.append(b); }); r._key = key; };
+    opt('#levels', [[1, 'Easy'], [2, 'Normal'], [3, 'Hard'], [4, 'Expert']], 'level'); opt('#stocks', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], 'stocks');
+    this.info(this.slots[0].hero);
+  },
+  info(i) { if (this.shownInfo === i) return; this.shownInfo = i; if (i < 0) { $('#info').innerHTML = '<h3 style="color:#ffd24a">RANDOM</h3><p>Picks a different surprise hero every match.</p>'; return; } const h = HEROES[i], n = h.specials; $('#info').innerHTML = `<h3 style="color:${h.col}">${h.name}</h3><p>${h.blurb}</p><p class="sp">${Touch.on ? `<b>Specials:</b> ${n.join(', ')}` : this.simple ? `<kbd>F</kbd> Attack &nbsp; <kbd>G</kbd> Special: ${n.join(', ')}` : `<kbd>G</kbd> ${n[0]} &nbsp; <kbd>← → + G</kbd> ${n[1]} &nbsp; <kbd>W + G</kbd> ${n[2]}`}</p><p class="sig" style="--c:${h.col}"><b>${h.sigName}</b>${h.sigText}</p>`; },
+  refresh() {
+    [...$('#slots').children].forEach((d, i) => { const s = this.slots[i], off = s.kind === 'off'; d.classList.toggle('off', off); d.classList.toggle('sel', i === this.sel); const c = d.querySelector('canvas').getContext('2d'); c.clearRect(0, 0, 96, 96); if (!off && s.hero < 0) { c.font = `700 72px ${FONT}`; c.textAlign = 'center'; c.fillStyle = '#ffd24a'; c.fillText('?', 48, 74); } else if (!off) c.drawImage(portrait(this.cards[s.hero]._f, 96), 0, 0); d.querySelector('span').textContent = off ? 'Empty' : s.hero < 0 ? 'RANDOM' : HEROES[s.hero].name; const hn = this.slots.slice(0, i + 1).filter(q => q.kind === 'human').length; d.querySelector('.kind').textContent = off ? '+ Add' : s.kind === 'cpu' ? 'Computer' : 'Player ' + hn; });
+    this.cards.forEach((b, i) => b.classList.toggle('sel', this.slots[this.sel].hero === i)); this.rnd.classList.toggle('sel', this.slots[this.sel].hero < 0); [...$('#stages').children].forEach((b, i) => b.classList.toggle('sel', i === this.stage));
+    for (const id of ['#levels', '#stocks']) for (const b of $(id).children) if (b._v !== undefined) b.classList.toggle('sel', this[$(id)._key] === b._v);
+    this.info(this.slots[this.sel].hero); const n = this.slots.filter(s => s.kind !== 'off').length; $('#go').disabled = n < 2;
+    document.body.classList.toggle('simple', this.simple);
+    for (const b of document.querySelectorAll('[data-t]')) { const k = b.dataset.t; if (k === 'simple') { b.textContent = 'Controls: ' + (this.simple ? 'Simple' : 'Classic'); continue; } const on = k === 'sound' ? !Snd.muted : k === 'bloom' ? this.bloom : !this.calm; b.textContent = { sound: 'Sound', bloom: 'Glow effects', calm: 'Screen shake & flash' }[k] + ': ' + (on ? 'On' : 'Off'); }
+    this.save();
+  },
+  previews() { // the living cards on the select screen
+    if (this.screen !== 'select') return;
+    for (const b of this.cards) {
+      const f = b._f, g = b._g, hot = (!Touch.on && b.matches(':hover')) || b === document.activeElement || b.classList.contains('sel'); if (Touch.on && !hot && b._drawn) continue; b._drawn = true; f.t++; for (const k of POSE_KEYS) f.ppose[k] = f.pose[k]; f.pfv = f.fv; f.pspin = f.spin;
+      if (f.state === 'attack') { if (++f.mt > f.move.dur) { f.move = null; f.set('free'); } } else if (hot && f.t % 95 === 40) { f.move = f.def.moves[pick(['side', 'up', 'jab', 'down'])]; f.mt = 0; f.hitMap = new Map(); f.state = 'attack'; }
+      f.animate(1); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 220, 230); g.translate(102, 208); g.scale(1.42, 1.42); g.fillStyle = 'rgba(8,4,24,.45)'; g.beginPath(); g.ellipse(0, 2, 40, 7, 0, 0, TAU); g.fill(); f.draw(g, 1);
+    }
+  },
+};
+
+// ── In-fight display ────────────────────────────────────────────────────────
+function skewBox(g, x, y, w, h, s) { g.beginPath(); g.moveTo(x + s, y); g.lineTo(x + w + s, y); g.lineTo(x + w - s, y + h); g.lineTo(x - s, y + h); g.closePath(); }
+function pctColor(p) { const S = [[0, '#ffffff'], [40, '#ffe27a'], [90, '#ff9a3c'], [140, '#ff4438'], [220, '#c01640']]; for (let i = 1; i < S.length; i++) if (p < S[i][0]) return mix(S[i - 1][1], S[i][1], Math.round((p - S[i - 1][0]) / (S[i][0] - S[i - 1][0]) * 12) / 12); return S[4][1]; }
+function hud(g, W, H) {
+  const A = M.fighters, n = A.length, top = Touch.on, zoom = top ? (n < 4 ? 1.3 : 1.08) : 1;   // phones: along the top, clear of your thumbs
+  if (top) { g.save(); g.translate(W / 2, 0); g.scale(zoom, zoom); g.translate(-W / 2, 0); }
+  const bw = 236, gap = Math.min(28, (W - 40 - n * bw) / n), x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
+  g.textBaseline = 'alphabetic';
+  A.forEach((f, i) => {
+    const x = x0 + i * (bw + gap), y = top ? 15 : H - 108, c = SLOT_COL[f.slot]; g.globalAlpha = f.live ? 1 : .35;
+    skewBox(g, x, y + 14, bw, 72, 9); g.fillStyle = 'rgba(14,8,34,.74)'; g.fill(); skewBox(g, x - 4, y + 14, 7, 72, 9); g.fillStyle = c; g.fill();
+    g.drawImage(f.portrait, x + 2, y - 6, 88, 88);
+    const s = f.flash > 0 ? rand(-3, 3) : 0; g.textAlign = 'right'; g.font = `700 50px ${FONT}`; g.lineWidth = 7; g.strokeStyle = INK; g.lineJoin = 'round'; const txt = Math.round(f.shown) + '%'; g.strokeText(txt, x + bw - 14 + s, y + 58 + s); g.fillStyle = pctColor(f.shown); g.fillText(txt, x + bw - 14 + s, y + 58 + s);
+    g.textAlign = 'left'; g.font = `600 13px ${FONT}`; g.fillStyle = '#ffffff'; g.fillText(f.def.name, x + 90, y + 78);
+    for (let k = 0; k < Math.min(5, f.stocks); k++) { g.beginPath(); g.arc(x + bw - 16 - k * 15, y + 73, 5, 0, TAU); g.fillStyle = c; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }
+    const full = f.meter >= 100; skewBox(g, x - 2, y + 90, bw, 9, 1.5); g.fillStyle = 'rgba(14,8,34,.8)'; g.fill(); if (f.meter > 1) { skewBox(g, x - 2, y + 90, bw * f.meter / 100, 9, 1.5); g.fillStyle = full ? (M.tick % 16 < 8 ? '#ffffff' : f.def.col) : f.def.col; g.fill(); }
+    if (full && f.live && f.human >= 0 && !(top && M.banner)) { const key = getPads().length && f.human >= Math.max(0, M.humans - getPads().length) ? (UI.simple ? 'B' : 'Y') : (UI.simple ? ['G', 'L'] : ['T', 'O'])[f.human] || 'Y'; g.font = `700 15px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 5; const say = (Touch.on && !getPads().length ? 'TAP ' + (UI.simple ? 'SPECIAL' : 'SIGNATURE') : 'PRESS ' + key) + ': ' + f.def.sigName, ty = top ? y + 118 : y - 12; g.strokeText(say, x + bw / 2, ty); g.fillStyle = f.def.col; g.fillText(say, x + bw / 2, ty); }
+  });
+  g.globalAlpha = 1; if (top) g.restore(); const b = M.banner;
+  if (b) { const k = easeOut(Math.min(1, b.t / 9)), o = Math.min(1, (b.max - b.t) / 9), y = H * (M.phase === 'over' ? .36 : top ? .34 : .25); g.save(); g.globalAlpha = o; g.translate(W / 2, y); g.transform(1, 0, -.22, 1, 0, 0); g.fillStyle = 'rgba(12,6,30,.86)'; g.fillRect(-W, -50, W * 2 * k, 100); g.fillStyle = b.c; g.fillRect(-W, -56, W * 2 * k, 6); g.fillRect(W - W * 2 * k, 50, W * 2 * k, 6); g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = `700 60px ${FONT}`; g.fillText(b.a, (1 - k) * -500 + b.t * .4, 26); g.font = `600 17px ${FONT}`; g.fillStyle = b.c; g.fillText(b.b, (1 - k) * 500 - b.t * .4, -25); g.restore(); }
+  if (M.phase === 'count' || (M.phase === 'play' && M.pt === 0 && M.tick < 165)) { const go = M.phase === 'play', q = go ? (M.tick - 120) / 45 : (M.pt % 40) / 40, t = go ? 'FIGHT!' : 3 - (M.pt / 40 | 0); if (go || M.pt < 120) { g.save(); g.translate(W / 2, H * .42); const z = 1.5 - easeOut(Math.min(1, q * 2.4)) * .5; g.scale(z, z); g.globalAlpha = 1 - Math.max(0, q - .6) * 2.5; g.textAlign = 'center'; g.font = `700 130px ${FONT}`; g.lineWidth = 18; g.strokeStyle = INK; g.strokeText(t, 0, 44); g.fillStyle = go ? '#ffd24a' : '#ffffff'; g.fillText(t, 0, 44); g.restore(); } }
+}
+
+let vign = null;
+function render(al) {
+  const g = G, W = View.w, H = View.h; g.setTransform(View.k, 0, 0, View.k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; M.draw(g, W, H, al);
+  if (UI.bloom && CAN_BLOOM) { bloomG.globalCompositeOperation = 'copy'; bloomG.filter = 'brightness(.62) contrast(2.3) blur(4px)'; bloomG.drawImage(canvas, 0, 0, bloomC.width, bloomC.height); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .34; g.imageSmoothingQuality = 'high'; g.drawImage(bloomC, 0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  if (!vign || vign.w !== W) { vign = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .72); vign.addColorStop(0, 'rgba(8,3,26,0)'); vign.addColorStop(1, 'rgba(8,3,26,.55)'); vign.w = W; } g.fillStyle = vign; g.fillRect(0, 0, W, H);
+  if (UI.screen === 'fight' || UI.screen === 'pause') hud(g, W, H);
+}
+
+// ── Main loop: 60 simulation ticks a second, drawn at the screen's own rate ──
+let lastT = performance.now(), acc = 0, prevW = 0, padPrev = {};
+function tick() { if (!UI.paused) { M.step(); if (M.phase === 'over' && UI.screen === 'fight' && M.pt > 210) UI.results(); } UI.previews(); }
+function loop(now) {
+  requestAnimationFrame(loop); acc += Math.min(100, now - lastT); lastT = now; padMenu(); const S = 1000 / 60; let n = 0;
+  while (acc >= S && n++ < 5) { tick(); acc -= S; } if (n >= 5) acc = 0;
+  render(UI.paused ? 1 : acc / S);
+}
+// Arrow keys and a gamepad can move around any menu.
+function moveFocus(dx, dy) {
+  const all = [...document.querySelectorAll('.screen.on button:not(:disabled)')]; if (!all.length) return; const c = document.activeElement; if (!all.includes(c)) { all[0].focus(); return; }
+  const a = c.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e9; for (const b of all) { if (b === c) continue; const r = b.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, f = x * dx + y * dy, s = Math.abs(x * dy) + Math.abs(y * dx); if (f < 6) continue; const d = f + s * 2.2; if (d < bs) { bs = d; best = b; } } if (best) { best.focus(); Snd.play('ui'); }
+}
+function padMenu() {
+  const p = getPads()[0]; if (!p) return; const now = {}, b = i => p.buttons[i] && p.buttons[i].pressed; now.l = b(14) || p.axes[0] < -.6; now.r = b(15) || p.axes[0] > .6; now.u = b(12) || p.axes[1] < -.6; now.d = b(13) || p.axes[1] > .6; now.a = b(0); now.b = b(1); now.s = b(9); const hit = k => now[k] && !padPrev[k];
+  if (hit('s')) { if (UI.screen === 'fight') UI.pause(true); else if (UI.screen === 'pause') UI.pause(false); else if (UI.screen === 'select') UI.fight(); }
+  else if (UI.screen !== 'fight') { if (hit('l')) moveFocus(-1, 0); if (hit('r')) moveFocus(1, 0); if (hit('u')) moveFocus(0, -1); if (hit('d')) moveFocus(0, 1); if (hit('a')) document.activeElement.click(); if (hit('b') && UI.screen === 'select') UI.title(); }
+  padPrev = now;
+}
+addEventListener('keydown', e => {
+  Snd.init(); if (e.code === 'KeyM' && !e.repeat) { Snd.toggle(); UI.refresh(); }
+  if (e.code === 'F11' && !window.desktop) { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); e.preventDefault(); }
+  if (e.code === 'Escape' && !e.repeat) { if (UI.screen === 'fight') UI.pause(true); else if (UI.screen === 'pause') UI.pause(false); else if (UI.screen !== 'title') UI.title(); return; }
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (UI.screen === 'fight') { if (d || e.code === 'Space' || e.code === 'Enter') e.preventDefault(); } else if (d) { moveFocus(...d); e.preventDefault(); }
+});
+for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, () => Snd.init());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (UI.screen === 'fight') UI.pause(true); if (Snd.ac) Snd.ac.suspend(); } else if (Snd.ac) Snd.ac.resume(); });
+if (Touch.on) matchMedia('(orientation: portrait)').addEventListener('change', e => { if (e.matches && UI.screen === 'fight') UI.pause(true); });
+addEventListener('blur', () => { if (UI.screen === 'fight' && M.phase === 'play') UI.pause(true); });
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-t]'); if (!b) return; Snd.play('ui'); if (b.dataset.t) { if (b.dataset.t === 'sound') Snd.toggle(); else UI[b.dataset.t] = !UI[b.dataset.t]; UI.shownInfo = null; UI.refresh(); return; } ({ select: () => UI.select(), title: () => UI.title(), fight: () => UI.fight(), resume: () => UI.pause(false), help: () => UI.show('help'), pause: () => UI.pause(true), quit: () => window.close() })[b.dataset.go](); });
+if (!window.desktop) for (const b of document.querySelectorAll('[data-go=quit]')) b.remove();
+if (!CAN_BLOOM) for (const b of document.querySelectorAll('[data-t=bloom]')) b.remove();
+// Installed on a phone, the game keeps its own copy so it works with no signal.
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(() => {});
+UI.load(); UI.build(); UI.refresh(); UI.title(); requestAnimationFrame(loop);
