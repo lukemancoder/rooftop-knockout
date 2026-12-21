@@ -18,8 +18,8 @@ addEventListener('resize', resize); resize();
 const UI = {
   screen: 'title', bloom: true, calm: false, simple: true, paused: false, sel: 0,
   slots: [{ kind: 'human', hero: 0 }, { kind: 'cpu', hero: 1 }, { kind: 'off', hero: 3 }, { kind: 'off', hero: 5 }], stage: 0, level: 2, stocks: 3,
-  load() { try { const s = JSON.parse(localStorage.getItem('zenith') || '{}'); for (const k of ['bloom', 'calm', 'simple', 'stage', 'level', 'stocks']) if (k in s) this[k] = s[k]; if (Array.isArray(s.slots) && s.slots.length === 4 && s.slots.every(q => q.hero === -1 || HEROES[q.hero])) this.slots = s.slots; if (s.muted) Snd.muted = true; } catch { /* first run */ } if (!STAGES[this.stage]) this.stage = 0; },
-  save() { try { localStorage.setItem('zenith', JSON.stringify({ bloom: this.bloom, calm: this.calm, simple: this.simple, stage: this.stage, level: this.level, stocks: this.stocks, slots: this.slots, muted: Snd.muted })); } catch { /* storage is optional */ } },
+  load() { try { const s = JSON.parse(localStorage.getItem('rooftop-knockout') || localStorage.getItem('zenith') || '{}'); for (const k of ['bloom', 'calm', 'simple', 'stage', 'level', 'stocks']) if (k in s) this[k] = s[k]; if (Array.isArray(s.slots) && s.slots.length === 4 && s.slots.every(q => q.hero === -1 || HEROES[q.hero])) this.slots = s.slots; if (s.muted) Snd.muted = true; } catch { /* first run */ } if (!STAGES[this.stage]) this.stage = 0; },
+  save() { try { localStorage.setItem('rooftop-knockout', JSON.stringify({ bloom: this.bloom, calm: this.calm, simple: this.simple, stage: this.stage, level: this.level, stocks: this.stocks, slots: this.slots, muted: Snd.muted })); } catch { /* storage is optional */ } },
   show(id) {
     this.screen = id; document.body.dataset.screen = id; if (Touch.on) Touch.release(); for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
     Snd.musicOn = id === 'fight' || id === 'pause' ? 'fight' : 'menu';
