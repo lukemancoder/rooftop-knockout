@@ -457,7 +457,7 @@ const M = {
     const c = this.cam, W = View.w, H = View.h; if (this.cine) { const f = this.cine.f; c.x += (f.x + f.dir * 40 - c.x) * .16; c.y += (f.y - 62 - c.y) * .16; c.z += (2.1 - c.z) * .13; return; }
     let a = 1e9, b = -1e9, t = 1e9, d = -1e9; for (const f of this.fighters) if (f.live && f.state !== 'dead') { const x = clamp(f.x + f.vx * 5, -860, 860), y = clamp(f.y, -700, 330); a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y - 110); d = Math.max(d, y); }
     if (a > b) { a = -300; b = 300; t = -300; d = 0; } const w = this.phase === 'over' && this.pt > 70;
-    const z = clamp(Math.min(W / (b - a + (w ? 420 : 560)), H / (d - t + (w ? 260 : 400))), .56, w ? 1.75 : 1.32); c.x += ((a + b) / 2 * .92 + (w ? W * .2 / c.z : this.demo && Touch.on && UI.screen === 'title' ? -W * .23 / c.z : 0) - c.x) * .075; c.y += ((t + d) / 2 + 34 - c.y) * .075; c.z += (z - c.z) * .05;
+    const z = clamp(Math.min(W / (b - a + (w ? 420 : 560)), H / (d - t + (w ? 260 : 400))), .56, w ? 1.75 : 1.32); c.x += ((a + b) / 2 * .92 + (w ? W * .2 / c.z : this.demo && UI.screen === 'title' ? -W * .23 / c.z : 0) - c.x) * .075; c.y += ((t + d) / 2 + 34 - c.y) * .075; c.z += (z - c.z) * .05;
   },
   draw(g, W, H, al) {
     this.al = al; const cam = { x: lerp(this.pcam.x, this.cam.x, al), y: lerp(this.pcam.y, this.cam.y, al), z: lerp(this.pcam.z, this.cam.z, al) }; if (this.shake > .4 && !UI.calm) { cam.x += rand(-1, 1) * this.shake * .55; cam.y += rand(-1, 1) * this.shake * .55; }

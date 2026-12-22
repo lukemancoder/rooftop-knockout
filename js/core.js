@@ -45,9 +45,9 @@ function hueShift(hex, deg) {
 
 // ── Input ───────────────────────────────────────────────────────────────────
 const Keys = { down: new Set(), latch: new Set() };
-// Each player's four action keys form a 2x2 square: R T / F G and I O / K L.
+// Player 1's action keys sit around WASD: Q E R T above, F beside. Player 2 uses U I O / K L.
 const SCHEMES = [
-  { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', jump: 'Space', atk: 'KeyF', spc: 'KeyG', grd: 'KeyR', sig: 'KeyT', tnt: 'KeyE' },
+  { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', jump: 'Space', atk: 'KeyF', spc: 'KeyE', grd: 'KeyQ', sig: 'KeyT', tnt: 'KeyR' },
   { l: 'ArrowLeft', r: 'ArrowRight', u: 'ArrowUp', d: 'ArrowDown', jump: 'Enter', atk: 'KeyK', spc: 'KeyL', grd: 'KeyI', sig: 'KeyO', tnt: 'KeyU' },
 ];
 addEventListener('keydown', e => {
