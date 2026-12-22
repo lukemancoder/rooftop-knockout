@@ -159,4 +159,5 @@ if (!window.desktop) for (const b of document.querySelectorAll('[data-go=quit]')
 if (!CAN_BLOOM) for (const b of document.querySelectorAll('[data-t=bloom]')) b.remove();
 // Installed on a phone, the game keeps its own copy so it works with no signal.
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(() => {});
-Progress.load(); UI.load(); UI.build(); UI.refresh(); UI.title(); requestAnimationFrame(loop);
+Progress.load(); UI.load(); UI.build();
+{ const [y, m, d] = VERSION.date.split('-'); $('#version').textContent = `Version ${VERSION.n} · ${new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`; } UI.refresh(); UI.title(); requestAnimationFrame(loop);
