@@ -11,6 +11,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
+<meta name="description" content="21 odd heroes. One angry landlord. A free platform fighter you can play right in your browser.">
+<link rel="canonical" href="https://lukemancoder.github.io/rooftop-knockout/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rooftop Knockout">
+<meta property="og:title" content="Rooftop Knockout">
+<meta property="og:description" content="21 odd heroes. One angry landlord. A free platform fighter you can play right in your browser.">
+<meta property="og:url" content="https://lukemancoder.github.io/rooftop-knockout/">
+<meta property="og:image" content="https://lukemancoder.github.io/rooftop-knockout/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A row of odd heroes charging across a rooftop at a giant landlord made of bricks">
+<meta name="twitter:card" content="summary_large_image">
 <title>Rooftop Knockout</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -90,7 +103,7 @@
     #select .bar { position: sticky; top: 0; z-index: 2; height: 54px; background: #0f0826; margin: 0 -60px; padding: 0 60px; padding-right: 230px; } .bar h2 { font-size: 20px; }
     #go { position: fixed; z-index: 3; top: 7px; right: max(18px, env(safe-area-inset-right)); width: 150px; height: 40px; font-size: 22px; }
     #roster { grid-auto-rows: 132px; } .hero b { font-size: 13px; } .hero small { font-size: 11px; } .hero.random strong { font-size: 60px; }
-    .mid { grid-template-columns: 1fr 1fr; } #info { font-size: 13px; padding: 10px 12px; min-height: 150px; } .pick canvas { height: 62px; } .pick span { font-size: 10.5px; } .kind { font-size: 12px; padding: .8em .2em; }
+    .mid { grid-template-columns: 1fr 1fr; } #info { font-size: 13px; padding: 10px 12px; min-height: 150px; } .pick canvas { height: 62px; } .pick span { font-size: 11px; } .kind { font-size: 12px; padding: .8em .2em; }
     .low { flex-wrap: wrap; } .stage canvas { height: 78px; } .opts { font-size: 14px; } .opt { padding: .6em .9em; }
     .center { align-items: center; } .box { padding: 16px 20px; } .box h2 { font-size: 26px; margin-bottom: 10px; } .touch .cols { display: block; } .touch .cols .menu { grid-template-columns: 1fr 1fr; } .tips { font-size: 14px; margin: 8px 0; line-height: 1.42; }
     #results { padding-top: 10px; padding-bottom: 10px; } #results > div { width: min(430px, 56vw); } #winTag { font-size: 16px; } #winner { font-size: 42px; margin-bottom: 8px; } .row { font-size: 12.5px; gap: 8px; margin-bottom: 4px; } .row canvas { width: 36px; height: 36px; } #results .menu { grid-template-columns: 1fr 1fr; width: 100%; margin-top: 10px; }
@@ -98,7 +111,7 @@
   @media (orientation: portrait) { .touch #rotate { display: grid; position: fixed; inset: 0; z-index: 9; place-content: center; justify-items: center; gap: 18px; text-align: center; background: #0f0826; font-size: 22px; font-weight: 700; padding: 30px; } #rotate i { width: 58px; height: 100px; border: 5px solid var(--gold); border-radius: 12px; animation: turn 2.2s ease-in-out infinite; } }
   @keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   /* ── modes ── */
-  #roster { grid-template-columns: repeat(12, 1fr); gap: 7px; } .hero b { font-size: clamp(11px, 1.75vh, 17px); } .hero small { font-size: clamp(10px, 1.35vh, 13px); }
+  #roster { grid-template-columns: repeat(12, 1fr); gap: 7px; } .hero b { font-size: clamp(11px, 1.75vh, 17px); } .hero small { font-size: clamp(11px, 1.35vh, 13px); }
   .hero.locked { filter: saturate(.3); } .hero.locked b { letter-spacing: .1em; }
   .hang { font-size: 0 !important; } .hang::before { content: ""; display: block; width: 9vh; height: 6.4vh; background: var(--c); clip-path: polygon(30% 0, 42% 12%, 58% 12%, 70% 0, 100% 22%, 88% 46%, 78% 40%, 78% 100%, 22% 100%, 22% 40%, 12% 46%, 0 22%); }
   body:not(.teams) .team { display: none; } .team { background: var(--c); color: var(--ink); } .slot { min-height: 0; }
@@ -118,13 +131,14 @@
   #pMoves div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; } #pMoves span { opacity: .8; text-align: right; } #pMoves .lit { background: var(--gold); color: var(--ink); } #pMoves .lit span { opacity: 1; }
   .pbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; } .pbtns button { background: rgba(255, 255, 255, .12); padding: 6px 7px; font-size: 12px; font-weight: 600; text-align: left; } .pbtns button:hover { background: #4a3a86; }
   @media (max-height: 520px) {
-    #roster { grid-template-columns: repeat(8, 1fr); grid-auto-rows: 112px; } .hero b { font-size: 11.5px; } .hero small { font-size: 10px; } .hang::before { width: 50px; height: 36px; } .stage canvas { height: 70px; }
+    #roster { grid-template-columns: repeat(8, 1fr); grid-auto-rows: 112px; } .hero b { font-size: 11.5px; } .hero small { font-size: 11px; } .hang::before { width: 50px; height: 36px; } .stage canvas { height: 70px; }
     #story, #wardrobe { padding-top: 10px; padding-bottom: 10px; } #sArt, #wArt { flex-basis: 40%; } .side { max-height: 100%; overflow: hidden auto; touch-action: pan-y; } .side h2 { font-size: 28px; } #sText { font-size: 14.5px; line-height: 1.42; } .wrow { margin-bottom: 8px; gap: 6px; } .wrow .opt { padding: .5em .8em; font-size: 13px; } #wStats { font-size: 12.5px; margin-bottom: 8px; } .unlocks:not(:empty) { margin: 8px 0; }
-    .touch[data-screen=fight][data-mode=practice] #practice { top: 8px; width: 196px; font-size: 11px; padding: 5px 7px; pointer-events: none; } .touch #pMoves div { padding: 1px 4px; } .touch .pbtns { pointer-events: auto; gap: 4px; margin-top: 5px; } .touch .pbtns button { font-size: 10.5px; padding: 6px 5px; } .touch[data-mode=practice] #stickZone { height: 48%; }
+    .touch[data-screen=fight][data-mode=practice] #practice { top: 8px; width: 196px; font-size: 11px; padding: 5px 7px; pointer-events: none; } .touch #pMoves div { padding: 1px 4px; } .touch .pbtns { pointer-events: auto; gap: 4px; margin-top: 5px; } .touch .pbtns button { font-size: 11px; padding: 6px 5px; } .touch[data-mode=practice] #stickZone { height: 48%; }
   }
   #ttaunt { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 64px); height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(18, 11, 42, .6); font-weight: 700; font-size: 13px; } #ttaunt.held { background: var(--gold); color: var(--ink); }
   #settings .box { width: min(560px, 90vw); } #settings .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
   #settings .foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; } #version { font-size: clamp(15px, 2vh, 20px); opacity: .8; text-align: right; }
+  [hidden], .nolinks [data-share], .nofs .fskey { display: none !important; }
   /* title: one big button, three modes, then quiet links. Everything scales from --t, the logo size. */
   #title { --t: min(19vh, 9.4vw, 176px); flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 5vw; background: linear-gradient(90deg, rgba(11, 6, 28, .94) 0%, rgba(11, 6, 28, .82) 40%, transparent 62%); }
   #title h1 { font-size: var(--t); line-height: .84; font-weight: 700; letter-spacing: -.02em; transform: skewX(-8deg); transform-origin: left bottom; text-shadow: 0 .05em 0 var(--ink); margin-bottom: .13em; }
@@ -132,7 +146,7 @@
   #title .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--t) * .1); width: calc(var(--t) * 5.2); }
   #title .btn { padding: .75em .3em; font-size: calc(var(--t) * .2); text-align: center; border-left: 0; background: rgba(120, 96, 200, .34); }
   #title .btn.main { grid-column: 1 / -1; padding: .5em; font-size: calc(var(--t) * .34); background: var(--gold); color: var(--ink); }
-  #title .links { display: flex; justify-content: space-evenly; width: calc(var(--t) * 5.2); margin-top: calc(var(--t) * .12); }
+  #title .links { display: flex; justify-content: space-between; width: calc(var(--t) * 5.2); margin-top: calc(var(--t) * .12); }
   #title .links button { padding: .6em .8em; font-size: calc(var(--t) * .19); font-weight: 600; opacity: .85; text-decoration: underline; text-underline-offset: .28em; }
   #title .btn:is(:hover, :focus-visible) { transform: none; } #title .btn.main:focus-visible { outline: 3px solid #fff; outline-offset: 3px; } .touch #title .btn.main:focus-visible { outline: none; }
   @media (hover: hover) { #title .btn.main:hover { background: #fff; } #title .links button:hover { color: var(--gold); opacity: 1; } }
@@ -161,7 +175,7 @@
     <button class="btn" data-go="practice">Practice</button>
     <button class="btn" data-go="wardrobe">Wardrobe</button>
   </div>
-  <div class="links"><button data-go="help">How to play</button><button data-go="settings">Settings</button><button data-go="quit">Quit</button></div>
+  <div class="links"><button data-go="help">How to play</button><button data-go="settings">Settings</button><button data-share="game">Share</button><button data-go="quit">Quit</button></div>
 </section>
 
 <section class="screen" id="select">
@@ -189,7 +203,7 @@
   <p class="tips touch-only"><b>Left thumb:</b> slide to move, pull down to crouch or drop through a platform. <b>Right thumb:</b> tap Attack, Special and Jump. Tap Jump twice to go higher. Hold Guard to block.</p>
   <div class="ctl"></div><div style="display:flex;gap:10px;margin-top:16px"><button class="btn main" data-go="title" data-first>Back</button><button class="btn" data-t="simple">Controls: Simple</button></div></div></section>
 
-<section class="screen" id="results"><div><div id="winTag"></div><h2 id="winner"></h2><div id="podium"></div><div id="unlocks" class="unlocks"></div><div class="menu"><button class="btn main" data-go="again" data-first>Rematch</button><button class="btn" data-go="select">Change fighters</button><button class="btn" data-go="title">Title screen</button></div></div></section>
+<section class="screen" id="results"><div><div id="winTag"></div><h2 id="winner"></h2><div id="podium"></div><div id="unlocks" class="unlocks"></div><div class="menu"><button class="btn main" data-go="again" data-first>Rematch</button><button class="btn" data-share="match">Challenge a friend</button><button class="btn" data-go="select">Change fighters</button><button class="btn" data-go="title">Title screen</button></div></div></section>
 
 <template id="controls"><table>
   <tr><th></th><th>Player 1</th><th>Player 2</th><th>Gamepad</th></tr>
@@ -200,9 +214,10 @@
   <tr><td>Guard, or dodge with a direction</td><td><kbd>Q</kbd></td><td><kbd>I</kbd></td><td>Shoulder</td></tr>
   <tr><td>Signature (full bar)</td><td><kbd>T</kbd></td><td><kbd>O</kbd></td><td><kbd>Y</kbd></td></tr>
   <tr><td>Taunt (fills your bar a little)</td><td><kbd>R</kbd></td><td><kbd>U</kbd></td><td>Back</td></tr>
-  <tr><td>Pause / mute / full screen</td><td colspan="3"><kbd>Esc</kbd> &nbsp; <kbd>M</kbd> &nbsp; <kbd>F11</kbd></td></tr>
+  <tr><td>Pause / mute<span class="fskey"> / full screen</span></td><td colspan="3"><kbd>P</kbd> or <kbd>Esc</kbd> &nbsp; <kbd>M</kbd><span class="fskey"> &nbsp; <kbd>F11</kbd></span></td></tr>
 </table></template>
 <script>for (const d of document.querySelectorAll('.ctl')) d.append(document.getElementById('controls').content.cloneNode(true));</script>
+<script src="js/site.js"></script>
 <script src="js/version.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/core.js"></script>
@@ -216,6 +231,7 @@
 <script src="js/extras.js"></script>
 <script src="js/fight.js"></script>
 <script src="js/modes.js"></script>
+<script src="js/share.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

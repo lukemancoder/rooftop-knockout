@@ -60,7 +60,7 @@ const Arcade = {
   look() { return Progress.look(HEROES[this.hero].id); },
   story(title, text, cast, buttons, kicker = 'THE STORY SO FAR', extra = '') {
     $('#sKick').textContent = kicker; $('#sTitle').textContent = title; $('#sTitle').style.color = HEROES[cast[0][0]].col; $('#sText').textContent = text; $('#sExtra').innerHTML = extra; $('#sDots').innerHTML = this.ladder.map((_, i) => `<i class="${i < this.r ? 'done' : i === this.r ? 'now' : ''}"></i>`).join('');
-    const box = $('#sButtons'); box.innerHTML = ''; buttons.forEach(([n, fn], i) => { const b = el('button', 'btn' + (i ? '' : ' main'), n); b.onclick = () => { Snd.play('ui'); fn(); }; if (!i) b.dataset.first = 1; box.append(b); });
+    const box = $('#sButtons'); box.innerHTML = ''; buttons.forEach(([n, fn], i) => { const b = el('button', 'btn' + (i ? '' : ' main'), n); b.onclick = () => { Snd.play('ui'); fn(b); }; if (!i) b.dataset.first = 1; box.append(b); });
     UI.cast(cast); if (!M.demo) UI.attract(); UI.paused = false; UI.show('story');
   },
   versus() {
@@ -80,7 +80,7 @@ const Arcade = {
     const id = HEROES[this.hero].id, fresh = Progress.won(id); this.r++;
     if (this.r < this.ladder.length) { this.versus(); if (fresh.length) $('#sExtra').innerHTML = unlockHtml(fresh); return; }
     fresh.push(...Progress.beat(id, this.level)); this.on = false; Snd.say('champion');
-    this.story(HEROES[this.hero].name, TALES[id][1], [[this.hero, 0, 'win']], [['Title screen', () => UI.title()], ['Play again', () => UI.select('arcade')], ['Wardrobe', () => UI.wardrobe(this.hero)]], this.tries ? `CHAMPION  ·  ${this.tries} ${this.tries === 1 ? 'retry' : 'retries'}` : 'CHAMPION  ·  NEVER BEATEN', unlockHtml(fresh));
+    this.story(HEROES[this.hero].name, TALES[id][1], [[this.hero, 0, 'win']], [['Title screen', () => UI.title()], ['Play again', () => UI.select('arcade')], ['Wardrobe', () => UI.wardrobe(this.hero)], ...(SITE.url ? [['Challenge a friend', b => Share.send(Share.champion(id, this.level, this.tries), b)]] : [])], this.tries ? `CHAMPION  ·  ${this.tries} ${this.tries === 1 ? 'retry' : 'retries'}` : 'CHAMPION  ·  NEVER BEATEN', unlockHtml(fresh));
   },
   quit() { this.on = false; UI.title(); },
 };

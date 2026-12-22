@@ -169,7 +169,7 @@ const Snd = {
     const ac = this.ac, at = VOICE.clips[key]; if (!ac || !this.talk || !at) return false;
     if (!this.raw) { const b = atob(VOICE.data); this.raw = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) this.raw[i] = b.charCodeAt(i); }
     let buf = this.clips[key]; if (!buf) { buf = this.clips[key] = ac.createBuffer(1, at[1], VOICE.rate); const d = buf.getChannelData(0); for (let i = 0; i < at[1]; i++) { const v = this.raw[at[0] + i] / 127.5 - 1; d[i] = Math.sign(v) * (256 ** Math.abs(v) - 1) / 255; } }
-    const t = ac.currentTime, g = ac.createGain(), echo = ac.createDelay(.5), wet = ac.createGain(); if (this.line) { try { this.line.stop(); } catch { /* already finished */ } }
+    const t = ac.currentTime, g = ac.createGain(), echo = ac.createDelay(.5), wet = ac.createGain(); if (this.line) { try { this.line.stop(t); } catch { /* already finished */ } }
     const s = this.line = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = .94; g.gain.value = 1.35; echo.delayTime.value = .11; wet.gain.value = .28;
     s.connect(g); g.connect(this.master); g.connect(echo); echo.connect(wet); wet.connect(this.master); s.start(t);
     const m = this.mus.gain, n = buf.duration / .94; m.cancelScheduledValues(t); m.setTargetAtTime(.12, t, .03); m.setTargetAtTime(.3, t + n, .2);   // dip the music under the voice

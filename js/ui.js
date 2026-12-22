@@ -9,6 +9,7 @@ const View = { w: 1280, h: 720, k: 1 };
 const bloomC = document.createElement('canvas'), bloomG = bloomC.getContext('2d');
 const CAN_BLOOM = typeof bloomG.filter === 'string';   // Safari has no canvas filters
 function resize() {
+  if (!innerWidth || !innerHeight) return;   // in a frame that is not on screen yet
   const r = Math.min(devicePixelRatio || 1, 2), cap = Math.min(1, (Touch.on ? 780 : 1440) / (innerHeight * r));
   canvas.width = Math.round(innerWidth * r * cap); canvas.height = Math.round(innerHeight * r * cap);
   View.k = canvas.height / 720; View.w = canvas.width / View.k; bloomC.width = Math.round(View.w / 4); bloomC.height = 180;
@@ -41,7 +42,7 @@ const UI = {
     $('#unlocks').innerHTML = unlockHtml(mine ? Progress.won(mine.def.id) : []); Snd.say(M.cfg.teams ? ['red', 'blue'][M.winner.team] : 'win-' + M.winner.def.id);
     const w = M.winner, box = $('#podium'); $('#winner').textContent = w.def.name; $('#winner').style.color = w.def.col; $('#winTag').textContent = M.cfg.teams ? ['RED', 'BLUE'][w.team] + ' TEAM WINS' : w.tag + ' WINS'; if (M.cfg.teams) $('#winner').textContent = M.fighters.filter(f => f.team === w.team).map(f => f.def.name).join(' & '); $('#winner').classList.toggle('two', !!M.cfg.teams);
     box.innerHTML = ''; for (const f of [...M.fighters].sort((a, b) => b.stocks - a.stocks || b.kos - a.kos)) { const r = el('div', 'row', `<b style="color:${f.tint}">${f.tag}</b><i>${f.def.name}</i><span><em>${f.kos}</em> KOs</span><span><em>${f.falls}</em> falls</span><span><em>${Math.round(f.dealt)}</em> damage</span>`); r.prepend(f.portrait); box.append(r); }
-    this.show('results');
+    $('#results [data-share]').hidden = !M.fighters.some(f => f.human >= 0); this.show('results');
   },
   // ── fighter select ──
   build() {
@@ -103,10 +104,10 @@ function hud(g, W, H) {
     skewBox(g, x, y + 14, bw, 72, 9); g.fillStyle = 'rgba(14,8,34,.74)'; g.fill(); skewBox(g, x - 4, y + 14, 7, 72, 9); g.fillStyle = c; g.fill();
     g.drawImage(f.portrait, x + 2, y - 6, 88, 88);
     const s = f.flash > 0 ? rand(-3, 3) : 0; g.textAlign = 'right'; g.font = `700 50px ${FONT}`; g.lineWidth = 7; g.strokeStyle = INK; g.lineJoin = 'round'; const txt = Math.round(f.shown) + '%'; g.strokeText(txt, x + bw - 14 + s, y + 58 + s); g.fillStyle = pctColor(f.shown); g.fillText(txt, x + bw - 14 + s, y + 58 + s);
-    g.textAlign = 'left'; g.font = `600 13px ${FONT}`; g.fillStyle = '#ffffff'; g.fillText(f.def.name, x + 90, y + 78);
-    for (let k = 0; k < (M.cfg.practice ? 0 : Math.min(5, f.stocks)); k++) { g.beginPath(); g.arc(x + bw - 16 - k * 15, y + 73, 5, 0, TAU); g.fillStyle = c; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }
+    g.textAlign = 'left'; g.font = `600 16px ${FONT}`; g.fillStyle = '#ffffff'; g.fillText(f.def.name, x + 90, y + 78, bw - 108 - (M.cfg.practice ? 0 : Math.min(5, f.stocks) * 12));
+    for (let k = 0; k < (M.cfg.practice ? 0 : Math.min(5, f.stocks)); k++) { g.beginPath(); g.arc(x + bw - 16 - k * 12, y + 73, 4.5, 0, TAU); g.fillStyle = c; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }
     const full = f.meter >= 100; skewBox(g, x - 2, y + 90, bw, 9, 1.5); g.fillStyle = 'rgba(14,8,34,.8)'; g.fill(); if (f.meter > 1) { skewBox(g, x - 2, y + 90, bw * f.meter / 100, 9, 1.5); g.fillStyle = full ? (M.tick % 16 < 8 ? '#ffffff' : f.def.col) : f.def.col; g.fill(); }
-    if (full && f.live && f.human >= 0 && !(top && M.banner)) { const key = getPads().length && f.human >= Math.max(0, M.humans - getPads().length) ? (UI.simple ? 'B' : 'Y') : (UI.simple ? ['E', 'L'] : ['T', 'O'])[f.human] || 'Y'; g.font = `700 15px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 5; const say = (Touch.on && !getPads().length ? 'TAP ' + (UI.simple ? 'SPECIAL' : 'SIGNATURE') : 'PRESS ' + key) + ': ' + f.def.sigName, ty = top ? y + 118 : y - 12; g.strokeText(say, x + bw / 2, ty); g.fillStyle = f.def.col; g.fillText(say, x + bw / 2, ty); }
+    if (full && f.live && f.human >= 0 && !(top && M.banner)) { const key = getPads().length && f.human >= Math.max(0, M.humans - getPads().length) ? (UI.simple ? 'B' : 'Y') : (UI.simple ? ['E', 'L'] : ['T', 'O'])[f.human] || 'Y'; g.font = `700 16px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 5; const say = (Touch.on && !getPads().length ? 'TAP ' + (UI.simple ? 'SPECIAL' : 'SIGNATURE') : 'PRESS ' + key) + ': ' + f.def.sigName, ty = top ? y + 118 : y - 12; g.strokeText(say, x + bw / 2, ty); g.fillStyle = f.def.col; g.fillText(say, x + bw / 2, ty); }
   });
   g.globalAlpha = 1; if (top) g.restore(); const b = M.banner;
   if (M.note && !b) { const q = M.note, a = Math.min(1, q.t / 12, (100 - q.t) / 8 + .2); g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.font = `700 30px ${FONT}`; const w = g.measureText(q.s).width + 60, y = H * (top ? .36 : .16); skewBox(g, W / 2 - w / 2, y - 30, w, 44, 8); g.fillStyle = 'rgba(12,6,30,.84)'; g.fill(); g.fillStyle = M.stage.accent; g.fillText(q.s, W / 2, y + 3); g.restore(); }
@@ -143,21 +144,24 @@ function padMenu() {
 }
 addEventListener('keydown', e => {
   Snd.init(); if (e.code === 'KeyM' && !e.repeat) { Snd.toggle(); UI.refresh(); }
-  if (e.code === 'F11' && !window.desktop) { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); e.preventDefault(); }
-  if (e.code === 'Escape' && !e.repeat) { if (UI.screen === 'fight') UI.pause(true); else if (UI.screen === 'pause') UI.pause(false); else if (UI.screen !== 'title') UI.title(); return; }
-  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (UI.screen === 'fight') { if (d || e.code === 'Space' || e.code === 'Enter') e.preventDefault(); } else if (d) { moveFocus(...d); e.preventDefault(); }
+  if (e.code === 'F11' && !window.desktop && SITE.fullscreenKey) { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); e.preventDefault(); }
+  if ((e.code === 'Escape' || (e.code === 'KeyP' && ['fight', 'pause'].includes(UI.screen))) && !e.repeat) { if (UI.screen === 'fight') UI.pause(true); else if (UI.screen === 'pause') UI.pause(false); else if (UI.screen !== 'title') UI.title(); return; }
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (UI.screen === 'fight') { if (d || e.code === 'Space' || e.code === 'Enter') e.preventDefault(); } else if (d) { moveFocus(...d); e.preventDefault(); } else if (e.code === 'Space' && !e.target.closest?.('button, input')) e.preventDefault();
 });
 for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, () => Snd.init());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (UI.screen === 'fight') UI.pause(true); if (Snd.ac) Snd.ac.suspend(); } else if (Snd.ac) Snd.ac.resume(); });
 if (Touch.on) matchMedia('(orientation: portrait)').addEventListener('change', e => { if (e.matches && UI.screen === 'fight') UI.pause(true); });
 addEventListener('blur', () => { if (UI.screen === 'fight' && M.phase === 'play') UI.pause(true); });
 
+document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) { Snd.play('ui'); Share.send(Share[b.dataset.share](), b); } });
+document.body.classList.toggle('nolinks', !SITE.url); document.body.classList.toggle('nofs', !SITE.fullscreenKey);
 let greeted = false;
 document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-t]'); if (!b) return; Snd.play('ui'); if (!greeted && Snd.ac && !b.dataset.t) greeted = Snd.say('title');   // the first tap is when sound becomes available
   if (b.dataset.t) { if (b.dataset.t === 'sound') Snd.toggle(); else if (b.dataset.t === 'talk') { Snd.talk = !Snd.talk; if (Snd.talk) Snd.say('title'); } else UI[b.dataset.t] = !UI[b.dataset.t]; if (b.dataset.t === 'teams' && UI.teams) { UI.slots.forEach((s, i) => { if (s.kind === 'off') s.kind = 'cpu'; s.team = i < 2 ? 0 : 1; }); } if (b.dataset.t === 'simple' && M.cfg.practice) Practice.list(); UI.shownInfo = null; UI.refresh(); return; } ({ select: () => { Arcade.on = false; UI.select(); }, versus: () => UI.select('versus'), arcade: () => UI.select('arcade'), practice: () => UI.select('practice'), wardrobe: () => UI.wardrobe(Math.max(0, UI.slots[0].hero)), again: () => UI.again(), prev: () => UI.turn(-1), next: () => UI.turn(1), pdummy: () => Practice.click('dummy'), pfull: () => Practice.click('full'), pheal: () => Practice.click('heal'), preset: () => Practice.click('reset'), title: () => UI.title(), fight: () => UI.fight(), resume: () => UI.pause(false), help: () => UI.show('help'), settings: () => UI.show('settings'), pause: () => UI.pause(true), quit: () => window.close() })[b.dataset.go](); });
 if (!window.desktop) for (const b of document.querySelectorAll('[data-go=quit]')) b.remove();
 if (!CAN_BLOOM) for (const b of document.querySelectorAll('[data-t=bloom]')) b.remove();
 // Installed on a phone, the game keeps its own copy so it works with no signal.
-if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Inside another site's frame it stays out of the way.
+if (self === top && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
 Progress.load(); UI.load(); UI.build();
-{ const [y, m, d] = VERSION.date.split('-'); $('#version').textContent = `Version ${VERSION.n} · ${new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`; } UI.refresh(); UI.title(); requestAnimationFrame(loop);
+{ const [y, m, d] = VERSION.date.split('-'); $('#version').textContent = `Version ${VERSION.n} · ${new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`; } UI.refresh(); UI.title(); Share.open(); requestAnimationFrame(loop);
