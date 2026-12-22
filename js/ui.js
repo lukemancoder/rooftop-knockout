@@ -126,9 +126,9 @@ function render(al) {
 let lastT = performance.now(), acc = 0, prevW = 0, padPrev = {};
 function tick() { if (!UI.paused) { M.step(); if (M.phase === 'over' && UI.screen === 'fight' && M.pt > (M.winner.state === 'win' ? 270 : 330)) UI.results(); } UI.previews(); }
 function loop(now) {
-  requestAnimationFrame(loop); acc += Math.min(100, now - lastT); lastT = now; padMenu(); const S = 1000 / 60; let n = 0;
+  requestAnimationFrame(loop); acc += clamp(now - lastT, 0, 100); lastT = now; padMenu(); const S = 1000 / 60; let n = 0;
   while (acc >= S && n++ < 5) { tick(); acc -= S; } if (n >= 5) acc = 0;
-  render(UI.paused ? 1 : acc / S);
+  render(UI.paused ? 1 : clamp(acc / S, 0, 1));   // frame clocks can step back a hair; time in the game never does
 }
 // Arrow keys and a gamepad can move around any menu.
 function moveFocus(dx, dy) {
