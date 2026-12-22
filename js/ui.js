@@ -66,7 +66,7 @@ const UI = {
   previews() { // the living cards on the select screen
     if (this.screen === 'story' || this.screen === 'wardrobe') { this.act(); return; } if (this.screen !== 'select') return;
     for (const b of this.cards) {
-      const f = b._f, g = b._g, hot = (!Touch.on && b.matches(':hover')) || b === document.activeElement || b.classList.contains('sel'); if (Touch.on && !hot && b._drawn) continue; b._drawn = true; f.t++; for (const k of POSE_KEYS) f.ppose[k] = f.pose[k]; f.pfv = f.fv; f.pspin = f.spin;
+      const f = b._f, g = b._g, hot = (!Touch.on && b.matches(':hover')) || b === document.activeElement || b.classList.contains('sel'); if (!hot && b._drawn && (Touch.on || (b._n = (b._n || 0) + 1) % 2)) continue; b._drawn = true; f.t++; for (const k of POSE_KEYS) f.ppose[k] = f.pose[k]; f.pfv = f.fv; f.pspin = f.spin;
       if (f.state === 'attack') { if (++f.mt > f.move.dur) { f.move = null; f.set('free'); } } else if (hot && f.t % 95 === 40) { f.move = f.def.moves[pick(['side', 'up', 'jab', 'down'])]; f.mt = 0; f.hitMap = new Map(); f.state = 'attack'; }
       f.animate(1); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 220, 230); g.translate(102, 208); g.scale(1.42, 1.42); g.fillStyle = 'rgba(8,4,24,.45)'; g.beginPath(); g.ellipse(0, 2, 40, 7, 0, 0, TAU); g.fill(); f.draw(g, 1); if (b._lock) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#1a1230'; g.fillRect(0, 0, 220, 230); g.globalCompositeOperation = 'source-over'; }
     }

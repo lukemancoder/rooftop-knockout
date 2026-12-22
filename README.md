@@ -1,6 +1,6 @@
 # Rooftop Knockout
 
-An original superhero platform fighter with 11 heroes, an arcade mode, teams and unlockables, for phones and computers.
+An original superhero platform fighter with 21 heroes, an arcade mode, teams and unlockables, for phones and computers.
 
 Play it at https://lukemancoder.github.io/rooftop-knockout/
 

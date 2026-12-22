@@ -24,7 +24,7 @@ STAGES.push({
 });
 
 // ── Colours and outfits ─────────────────────────────────────────────────────
-const KEEP = new Set(['skin', 'cheek']), LIT = new Set(['glow', 'spark', 'star', 'eye', 'zap', 'window']);
+const KEEP = new Set(['skin', 'cheek']), LIT = new Set(['glow', 'spark', 'star', 'eye', 'zap', 'window', 'screen']);
 const COLORS = [{ name: 'Classic', s: 0 }, { name: 'Remix', s: 140 }, { name: 'Midnight', s: 'night' }, { name: 'Solid Gold', s: 'gold' }];
 function recolor(key, hex, style) {
   if (!style || KEEP.has(key)) return hex;
@@ -32,7 +32,8 @@ function recolor(key, hex, style) {
   if (style === 'gold') { if (LIT.has(key)) return '#fff3b0'; const [r, g, b] = rgb(hex), l = (r * .3 + g * .59 + b * .11) / 255; return l < .45 ? mix('#5a3208', '#d99a1c', Math.round(l / .45 * 20) / 20) : mix('#d99a1c', '#fff1b4', Math.round((l - .45) / .55 * 20) / 20); }
   return hueShift(hex, style);
 }
-const HAT_AT = { kiln: [1, -11], vellum: [1, -29], loft: [1, -19], thistle: [1, -11], tock: [1, -13], perigee: [2, -22], sunder: [1, -26], isobar: [0, -16], fathom: [0, -22], vitrine: [1, -13], clatter: [0, -22], gloam: [0, -38], landlord: [0, -42] };
+const HAT_AT = { kiln: [1, -11], vellum: [1, -29], loft: [1, -19], thistle: [1, -11], tock: [1, -13], perigee: [2, -22], sunder: [1, -26], isobar: [0, -16], fathom: [0, -22], vitrine: [1, -13], clatter: [0, -22], gloam: [0, -38], landlord: [0, -42],
+  regalia: [-1, -20], cornice: [2, -11], tumble: [0, -46], oompah: [1, -27], rerun: [0, -15], skep: [1, -23], proof: [1, -14], parcel: [0, -24], scoop: [0, -34] };
 const OUTFITS = {
   none: { name: 'None' }, cape: { name: 'Hero Cape' }, party: { name: 'Party Hat' }, top: { name: 'Top Hat' }, crown: { name: "Champion's Crown" }, halo: { name: 'Star Halo' },
 };
@@ -61,6 +62,15 @@ const STYLE = {
   vitrine: { say: 'Which one is me?', enter: 'shatter', taunt: ACT({ lean: .25, af: 1.8, ae: 1.5, bf: -.6, be: 1.5 }, { lean: -.1, af: 1.4, ae: 1.9, bf: -.8, be: 1.6 }, .1), win: ACT({ lean: .6, head: .3, af: -.6, ae: .4, bf: 1, be: 1.5, tf: .4, kf: .2, tb: -.3, kb: .7 }, { lean: .05, af: .8, ae: 2.1, bf: -.7, be: 1.4 }, .05) },
   clatter: { say: 'Finders keepers!', enter: 'clang', taunt: ACT({ lean: .1, af: 2.3, ae: .6, bf: .8, be: 1.8 }, { lean: -.1, af: 2.8, ae: .2, bf: .8, be: 1.8 }, .3), win: ACT({ lean: -.1, af: 2.9, ae: .1, bf: 2.6, be: .3, hy: -18, kf: .8, kb: .8 }, { lean: 0, af: 2.4, ae: .5, bf: 2.2, be: .6, kf: .8, tf: .3, kb: .8 }, .24) },
   gloam: { say: '. . .', enter: 'fade', taunt: ACT({ lean: .1, head: .5, af: .1, ae: .1, bf: 0, be: .1 }, { lean: -.05, head: -.4, af: 1.5, ae: .2, bf: 1.4, be: .2 }, .07), win: ACT({ lean: 0, af: 1.5, ae: .1, bf: -1.5, be: .1, hy: -22 }, { lean: 0, af: 1.2, ae: .3, bf: -1.2, be: .3, hy: -34 }, .06) },
+  regalia: { say: 'You may applaud.', enter: 'royal', taunt: ACT({ lean: -.12, head: -.1, af: 1.4, ae: 1.7, w: .6, bf: 1.6, be: .5 }, { lean: -.16, head: -.2, af: 1.2, ae: 1.9, w: .8, bf: 1.9, be: .2 }, .1), win: ACT({ lean: -.2, head: -.2, af: 2.7, ae: .3, w: 0, bf: .6, be: 1.9 }, { lean: -.1, head: -.1, af: 3, ae: .1, w: 0, bf: .6, be: 1.9 }, .07) },
+  cornice: { say: 'I was comfortable up there.', enter: 'stomp', taunt: ACT({ lean: .7, af: .3, ae: .5, bf: .4, be: .5, tf: .9, kf: 2, tb: .4, kb: 1.8 }, { lean: .3, head: -.3, af: 2, ae: .5, bf: 1.9, be: .5 }, .09), win: ACT({ lean: .8, head: -.3, af: .2, ae: .3, bf: .3, be: .3, tf: 1, kf: 2.1, tb: .5, kb: 1.9 }, { lean: .74, head: -.4, af: .2, ae: .4, bf: .3, be: .4, tf: 1, kf: 2, tb: .5, kb: 1.8 }, .04) },
+  tumble: { say: 'Check your pockets.', enter: 'suds', taunt: ACT({ lean: -.12, af: 1.3, ae: 1.2, bf: 1.4, be: 1.2 }, { lean: .12, af: 1.5, ae: .9, bf: 1.6, be: .9 }, .55), win: ACT({ lean: -.15, af: 2.8, ae: .2, bf: 2.6, be: .3 }, { lean: .15, af: 2.6, ae: .4, bf: 2.8, be: .2, hy: -9 }, .2) },
+  oompah: { say: 'And a one, and a two!', enter: 'drop', taunt: ACT({ lean: -.1, af: 1.5, ae: .1, bf: 1.6, be: .1, tf: .8, kf: 1.7, tb: 0, kb: 0 }, { lean: .1, af: 1.2, ae: 1.2, bf: 1.2, be: 1.2, tf: .1, kf: .1, tb: -.1, kb: .1 }, .26), win: ACT({ lean: -.2, af: 2.7, ae: .2, bf: 2.5, be: .3, tf: .9, kf: 1.8, tb: 0, kb: 0 }, { lean: 0, af: 2.9, ae: .1, bf: 2.9, be: .1, tf: 0, kf: .1, tb: .2, kb: .4 }, .22) },
+  rerun: { say: 'Seen this one.', enter: 'static', taunt: ACT({ lean: .1, head: .2, af: 1.4, ae: 1.2, bf: .2, be: .3 }, { lean: 0, head: -.2, af: 1.6, ae: .7, bf: .2, be: .3 }, .4), win: ACT({ lean: -.1, head: .15, af: 1.3, ae: 1.8, bf: 1.2, be: 1.9 }, { lean: 0, head: -.15, af: 1.9, ae: .4, bf: -1.8, be: .4 }, .13) },
+  skep: { say: 'Mind the bees.', enter: 'swarm', taunt: ACT({ lean: .1, af: .5, ae: 1, bf: 2, be: .8 }, { lean: 0, af: .5, ae: 1, bf: 2.6, be: .3 }, .2), win: ACT({ lean: -.1, af: 1.7, ae: .3, bf: -1.7, be: .3 }, { lean: 0, af: 2, ae: .3, bf: -2, be: .3 }, .1) },
+  proof: { say: 'Give me a minute to rise.', enter: 'drop', taunt: ACT({ lean: -.1, af: .9, ae: 2, bf: .8, be: 2 }, { lean: .1, af: 1.2, ae: 1.5, bf: 1.1, be: 1.5, sx: 1.08 }, .24), win: ACT({ lean: -.1, af: 2.4, ae: .5, bf: 2.2, be: .5, sx: 1.08 }, { lean: 0, af: 2.8, ae: .2, bf: 2.6, be: .3, sx: .94, hy: -10 }, .18) },
+  parcel: { say: 'Sign here, please.', enter: 'mail', taunt: ACT({ lean: .1, af: 1.3, ae: .6, bf: 1, be: 1.6 }, { lean: .2, af: 1.5, ae: .2, bf: 1, be: 1.6 }, .2), win: ACT({ lean: 0, af: 2.2, ae: 1.7, bf: -.2, be: .3, tf: 0, kf: 0, tb: 0, kb: 0 }, { lean: -.05, af: 2.3, ae: 1.7, bf: -.2, be: .3, tf: 0, kf: 0, tb: 0, kb: 0 }, .05) },
+  scoop: { say: 'No brakes!', enter: 'glide', taunt: ACT({ lean: -.1, af: 1.8, ae: 1.2, w: .3, bf: -.9, be: .8, tf: .7, kf: 1.7, tb: 0, kb: .1 }, { lean: .1, af: 1.5, ae: 1.6, w: .5, bf: -1.2, be: .6, tf: .3, kf: 1.5, tb: 0, kb: .1 }, .18), win: ACT({ lean: -.1, af: 2.9, ae: .1, w: 0, bf: -1.5, be: .3, tf: .8, kf: 1.8, tb: 0, kb: 0 }, { lean: .1, af: 2.6, ae: .3, w: .2, bf: -1.2, be: .5, tf: .4, kf: 1.7, tb: 0, kb: 0 }, .14) },
   landlord: { say: 'This building is mine.', enter: 'stomp', taunt: ACT({ lean: -.12, af: .5, ae: 2.3, bf: .6, be: 2.2 }, { lean: -.05, af: 1.5, ae: .3, bf: .6, be: 2.2 }, .12), win: ACT({ lean: -.2, head: -.15, af: .5, ae: 2.4, bf: -.5, be: 1.9 }, { lean: -.28, head: -.25, af: .4, ae: 2.4, bf: -.5, be: 1.9 }, .12) },
 };
 const ENTER_FX = {
@@ -75,6 +85,11 @@ const ENTER_FX = {
   bolt: f => { M.spawn({ owner: f, x: f.x, y: f.y, life: 16, noHit: true, front: 1, draw(g, e) { bolt(g, f.x + 20, -620, f.x, f.y, e.t >> 1, 11 * (1 - e.t / 16), '#9fe8ff'); } }); FX.ring(f.x, f.y, 90, '#9fe8ff'); Snd.play('heavy'); M.shake = 9; },
   glow: f => { FX.ring(f.x, f.y - 55, 150, '#ffe07a', 28, 10); FX.burst(22, f.x, f.y - 55, { c: ['#ffe07a', '#ffffff'], s0: 1, s1: 6, size: 9, life: 40 }); Snd.play('fire'); },
   fade: f => { FX.burst(22, f.x, f.y - 50, { type: 'smoke', c: '#4a2f6e', s0: 1, s1: 4, size: 22, life: 46, a: .5 }); Snd.play('warp', .4); },
+  royal: f => { FX.ring(f.x, f.y - 55, 150, '#ff6f8a', 30, 10); FX.burst(18, f.x, f.y - 60, { type: 'shard', c: ['#ff3d63', '#e9b63e'], s0: 2, s1: 9, size: 7, life: 40 }); for (const [i, n] of [392, 523, 659].entries()) Snd.tone('sawtooth', n, n, .3, .14, i * .09); },
+  suds: f => { splashSuds(f.x, f.y - 50, 26); Snd.play('jump', .5); Snd.play('wind'); },
+  static: f => { for (let i = 0; i < 26; i++) FX.add({ x: f.x + rand(-40, 40), y: f.y - rand(110), type: 'shard', c: pick(['#7df5dc', '#ffffff', '#e2566a']), size: 6, life: rand(10, 28), vx: rand(-3, 3) }); Snd.hiss(5000, 1200, .5, .4, .6); },
+  swarm: f => { FX.burst(26, f.x, f.y - 60, { c: ['#ffd95a', '#ffcf3a'], s0: 2, s1: 9, size: 7, life: 36 }); Snd.tone('sawtooth', 180, 240, .6, .2); },
+  mail: f => { FX.dust(f.x, f.y, 0, 10); FX.burst(16, f.x, f.y - 30, { type: 'shard', c: ['#fcf4e0', '#c99a62', '#e2454f'], s0: 2, s1: 8, g: .2, size: 8, life: 40 }); Snd.play('boom'); },
   glide: f => { FX.dust(f.x, f.y, 0, 6); FX.burst(10, f.x, f.y - 60, { type: 'shard', c: ['#ff4f8b', '#27c3c9'], s0: 1, s1: 6, size: 6, life: 30 }); Snd.play('wind'); },
   float: f => { FX.ring(f.x, f.y - 60, 110, '#79f0d0', 30, 7); Snd.play('warp', .7); },
 };

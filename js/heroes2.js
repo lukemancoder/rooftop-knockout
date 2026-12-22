@@ -202,7 +202,7 @@ HEROES.push(
     stats: { weight: 104, run: 5.9, air: 4.7, jump: 14, djump: 13, jumps: 2, grav: .6, fall: 11.6 },
     stance: { lean: .08, af: .5, ae: .9, w: -1.35, bf: .5, be: 1.4 }, runLean: .32, look: sunderLook, chains: [],
     moves: {
-      ...normals(['cross', 'finish', 'slash', 'slash', 'skycut', 'lowcut', 'spin', 'aircut', 'upcut', 'plunge'], { pw: 1.16, sp: .95, reach: 4, col: '#ffe59a' }),
+      ...normals(['cross', 'finish', 'slash', 'slash', 'skycut', 'lowcut', 'spin', 'aircut', 'upcut', 'plunge'], { pw: 1.28, sp: .92, reach: 6, col: '#ffe59a' }),
       n: { dur: 46, keys: K([0, {}], [10, { lean: -.2, af: 2.7, ae: .4, w: 0 }], [32, { lean: .3, af: 1.3, ae: .1, w: 0, bf: -.7, be: .8 }], [46, {}]),
         tick(f, t) {
           if (!f.gnd && t < 32) f.vy = Math.min(f.vy, 2); if (t !== 11) return; Snd.play('beam', .5); const L = f.leak(), m = f.move, seen = new Set();
@@ -350,7 +350,7 @@ HEROES.push(
     stats: { weight: 98, run: 7.1, air: 5.3, jump: 14, djump: 13, jumps: 2, grav: .57, fall: 10.8 },
     stance: { lean: .16, af: .5, ae: 1.2, bf: .6, be: 1.5 }, runLean: .48, look: clatterLook, chains: [],
     moves: {
-      ...normals(['cross', 'jab', 'haymaker', 'haymaker', 'upper', 'slam', 'spin', 'overhead', 'upkick', 'stomp'], { pw: 1.24, sp: .84, reach: 20, col: '#a8ffc0' }),
+      ...normals(['cross', 'jab', 'haymaker', 'haymaker', 'upper', 'slam', 'spin', 'overhead', 'upkick', 'stomp'], { pw: 1.32, sp: .82, reach: 22, col: '#a8ffc0' }),
       n: { dur: 34, keys: K([0, {}], [10, { lean: -.25, af: -1.3, ae: .5 }], [15, { lean: .45, af: 1.9, ae: .1, bf: -.6, be: 1 }], [34, {}]),
         tick(f, t) { if (t !== 14) return; Snd.play('whoosh', .8); const kind = Math.random() * 5 | 0, heavy = kind === 1 || kind === 3;
           M.spawn({ owner: f, x: f.x + f.dir * 40, y: f.y - 74, vx: f.dir * (heavy ? 7.6 : 9.6), vy: heavy ? -6.6 : -4.4, g: .4, r: 20, life: 110, once: true, ground: heavy ? 'roll' : 'die', hit: { d: heavy ? 9 : 8, a: 46, b: 4.8, g: .055 },

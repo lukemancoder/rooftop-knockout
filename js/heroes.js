@@ -294,7 +294,7 @@ const HEROES = [
     stats: { weight: 109, run: 5.7, air: 4.2, jump: 13.6, djump: 12.6, jumps: 2, grav: .62, fall: 12.5 },
     stance: { lean: .06, af: .5, ae: 1.2, bf: .7, be: 1.2, tf: -.3, kf: .25, tb: .4, kb: .35 }, runLean: .3, look: kilnLook, chains: [],
     moves: {
-      ...normals(['jab', 'cross', 'haymaker', 'haymaker', 'upper', 'slam', 'spin', 'overhead', 'upper', 'stomp'], { pw: .94, sp: 1.22, reach: 3, col: '#ffb052' }),
+      ...normals(['jab', 'cross', 'haymaker', 'haymaker', 'upper', 'slam', 'spin', 'overhead', 'upper', 'stomp'], { pw: .9, sp: 1.23, reach: 2, col: '#ffb052' }),
       n: { dur: 40, keys: K([0, {}], [13, { lean: -.3, af: -1.5, ae: .4, bf: .8, be: 1 }], [18, { lean: .45, af: 1.9, ae: .1, bf: -.6, be: 1 }], [26, { lean: .4, af: 1.4, ae: .1 }], [40, {}]),
         tick(f, t) {
           if (t !== 17) return;
@@ -362,7 +362,7 @@ const HEROES = [
     stance: { af: .5, ae: 1.2, w: 1.0, bf: -.2, be: .7 }, runLean: .4, look: vellumLook,
     chains: [{ j: 'hip', ox: -9, oy: -3, n: 6, len: 9, w0: 8, w1: 6, col: 'coat', wave: .14 }, { j: 'hip', ox: 3, oy: -2, n: 6, len: 9, w0: 8, w1: 5, col: 'coat', wave: .12 }],
     moves: {
-      ...normals(['thrust', 'aircut', 'slash', 'slash', 'skycut', 'lowcut', 'spin', 'aircut', 'upcut', 'plunge'], { pw: 1.05, sp: .95, reach: 8, col: '#8d98ff' }),
+      ...normals(['thrust', 'aircut', 'slash', 'slash', 'skycut', 'lowcut', 'spin', 'aircut', 'upcut', 'plunge'], { pw: 1.25, sp: .9, reach: 13, col: '#8d98ff' }),
       n: { dur: 32, trail: 'tip', col: '#5a64d8', keys: K([0, {}], [8, { lean: -.15, af: 2.6, ae: .8, w: .6 }], [13, { lean: .35, af: 1.4, ae: .1, w: 0, bf: -.8, be: .8 }], [20, { lean: .3, af: 1, ae: .1, w: 0 }], [32, {}]),
         tick(f, t) {
           if (t !== 12) return; Snd.play('ink');
@@ -419,7 +419,7 @@ const HEROES = [
     stance: { lean: .18, af: .4, ae: 1.7, bf: .7, be: 1.4 }, runLean: .6, look: loftLook,
     chains: [{ j: 'neck', ox: -30, oy: 38, n: 9, len: 8, w0: 3.4, w1: 2.4, col: 'k1', grav: .12, wave: .3, sway: .25 }, { j: 'neck', ox: -24, oy: 40, n: 8, len: 8, w0: 3, w1: 2, col: 'k2', grav: .12, wave: .34, sway: .2 }],
     moves: {
-      ...normals(['jab', 'cross', 'finish', 'round', 'hikick', 'sweep', 'spin', 'airkick', 'upkick', 'stomp'], { pw: 1.02, sp: .84, reach: 8, col: '#5df0ee' }),
+      ...normals(['jab', 'cross', 'finish', 'round', 'hikick', 'sweep', 'spin', 'airkick', 'upkick', 'stomp'], { pw: 1.08, sp: .83, reach: 8, col: '#5df0ee' }),
       n: { dur: 25, keys: K([0, {}], [6, { lean: -.15, af: 2.5, ae: 1.2 }], [10, { lean: .35, af: 1.4, ae: .1 }], [25, {}]),
         tick(f, t) { if (t !== 9) return; Snd.play('whoosh', 1.4);
           M.spawn({ owner: f, x: f.x + f.dir * 34, y: f.y - 64, vx: f.dir * 14, vy: f.inp.y * 3, r: 14, life: 44, once: true, ground: 'die', hit: { d: 4.5, a: 30, b: 4, g: .035 },
@@ -465,7 +465,7 @@ const HEROES = [
     stance: { lean: .24, af: .5, ae: .9, bf: .8, be: .9, tf: -.4, kf: .6, tb: .6, kb: .9 }, runLean: .5, look: thistleLook,
     chains: [{ j: 'neck', ox: -8, oy: 2, n: 8, len: 8, w0: 3, w1: 1.4, col: 'leaf', wave: .16, sway: .05 }, { j: 'neck', ox: -4, oy: 4, n: 6, len: 8, w0: 2.6, w1: 1.2, col: 'moss', wave: .18 }],
     moves: {
-      ...normals(['jab', 'cross', 'haymaker', 'haymaker', 'upper', 'sweep', 'spin', 'overhead', 'upkick', 'stomp'], { pw: 1.1, sp: .96, reach: 12, col: '#c9f06a' }),
+      ...normals(['jab', 'cross', 'haymaker', 'haymaker', 'upper', 'sweep', 'spin', 'overhead', 'upkick', 'stomp'], { pw: 1.2, sp: .93, reach: 14, col: '#c9f06a' }),
       n: { dur: 34, keys: K([0, {}], [9, { lean: -.2, af: -1, ae: .6 }], [15, { lean: .5, af: 1.7, ae: .1 }], [34, {}]),
         tick(f, t) {
           if (t !== 14) return; Snd.play('jump', .6);
@@ -504,18 +504,18 @@ const HEROES = [
     specials: ['Loose Gear', 'Skipped Second', 'Wind-Up'],
     c: { white: '#f3eee8', navy: '#23315f', brass: '#dba645', hair: '#7a2c4d', steel: '#cfd9ea', cheek: '#e56a7a' }, col: '#ffd76a',
     rig: { torso: 31, neck: 13, uarm: 18, larm: 18, thigh: 26, shin: 26, foot: 5, shw: 7, hipw: 4, weapon: 68 }, scale: 1.0,
-    stats: { weight: 90, run: 7.5, air: 5.6, jump: 14.6, djump: 13.4, jumps: 2, grav: .6, fall: 11.6 },
+    stats: { weight: 98, run: 7.6, air: 5.6, jump: 14.6, djump: 13.4, jumps: 2, grav: .6, fall: 11.6 },
     stance: { lean: .04, af: .9, ae: .7, w: .3, bf: -1.2, be: .9, tf: -.25, kf: .1, tb: .4, kb: .2 }, runLean: .35, look: tockLook, chains: [],
     moves: {
-      ...normals(['thrust', 'thrust', 'slash', 'thrust', 'skycut', 'lowcut', 'spin', 'aircut', 'upcut', 'plunge'], { pw: 1.12, sp: .84, reach: 10, col: '#ffe59a' }),
+      ...normals(['thrust', 'thrust', 'slash', 'thrust', 'skycut', 'lowcut', 'spin', 'aircut', 'upcut', 'plunge'], { pw: 1.36, sp: .79, reach: 15, col: '#ffe59a' }),
       n: { dur: 30, keys: K([0, {}], [7, { lean: -.1, bf: -.8, be: .5 }], [12, { lean: .4, bf: 1.3, be: .1 }], [30, {}]),
         tick(f, t) { if (t !== 11) return; Snd.play('tick'); Snd.play('whoosh', .8);
-          M.spawn({ owner: f, x: f.x + f.dir * 34, y: f.y - 30, vx: f.dir * 7.6, vy: 1, g: .5, r: 18, life: 100, every: 13, max: 3, ground: 'roll', hit: { d: 2.8, a: 58, b: 3.8, g: .025 },
+          M.spawn({ owner: f, x: f.x + f.dir * 34, y: f.y - 30, vx: f.dir * 7.6, vy: 1, g: .5, r: 18, life: 100, every: 13, max: 3, ground: 'roll', hit: { d: 3.8, a: 56, b: 4.4, g: .04 },
             step(e) { if (e.t % 3 === 0 && e.roll) FX.burst(1, e.x, e.y + 16, { type: 'spark', c: '#ffd76a', s0: 3, s1: 7, ang: f.dir > 0 ? PI + .5 : -.5, spread: .4, size: 2, life: 12 }); },
             draw(g, e, x, y) { gearPath(g, x, y, 19, 10, 5, e.x * .055); ink(g); shade(g, x, y, 18, f.c.brass); dot(g, x, y, 6, INK); dot(g, x, y, 3, f.c.steel); },
             end(e) { FX.burst(8, e.x, e.y, { type: 'gear', c: [f.c.brass, f.c.steel], s0: 2, s1: 6, g: .25, size: 6 }); } }); } },
       s: { dur: 34, trail: 'tip', keys: K([0, {}], [6, { lean: .3, af: -.5, ae: 1.9 }], [15, { lean: -.2, af: -.6, ae: 1.9, w: 0 }], [18, { lean: .55, af: 1.6, ae: 0, w: 0, bf: -1.5, be: .2, tf: -.9, kf: .1, tb: 1, kb: .9 }], [23, { lean: .5, af: 1.4, ae: 0, w: 0, bf: -1.5, be: .2, tf: -.9, kf: .1, tb: 1, kb: .9 }], [34, {}]),
-        hits: [{ s: 17, e: 21, x: 56, y: -58, r: 44, d: 9.5, a: 40, b: 6, g: .09 }],
+        hits: [{ s: 17, e: 21, x: 56, y: -58, r: 50, d: 13, a: 40, b: 6.6, g: .115 }],
         tick(f, t) {
           if (t < 24) { f.vy = Math.min(f.vy, .4); if (t > 6) f.vx = 0; }
           if (t === 7) { f.ghost = 8; f.inv = Math.max(f.inv, 9); Snd.play('warp'); FX.ring(f.x, f.y - 55, 60, '#ffe59a'); FX.burst(8, f.x, f.y - 55, { type: 'gear', c: f.c.brass, s0: 1, s1: 5, size: 5 }); }
@@ -540,10 +540,10 @@ const HEROES = [
     stance: { lean: .04, af: .3, ae: .9, bf: .9, be: 1.1, tf: -.2, kf: .2, tb: .35, kb: .35 }, runLean: .32, look: perigeeLook,
     chains: [{ j: 'hip', ox: -9, oy: 4, n: 5, len: 9, w0: 8, w1: 9, col: 'coat', wave: .12, grav: .22 }, { j: 'neck', ox: -7, oy: 3, n: 9, len: 7, w0: 4, w1: 3, col: 'ring', wave: .3, grav: .06, sway: .3 }],
     moves: {
-      ...normals(['jab', 'cross', 'finish', 'round', 'upper', 'sweep', 'spin', 'overhead', 'upkick', 'stomp'], { pw: .84, sp: 1.04, reach: 2, col: '#a4ffe6' }),
+      ...normals(['jab', 'cross', 'finish', 'round', 'upper', 'sweep', 'spin', 'overhead', 'upkick', 'stomp'], { pw: .77, sp: 1.07, reach: 0, col: '#a4ffe6' }),
       n: { dur: 32, keys: K([0, {}], [8, { lean: -.2, af: -1.2, ae: .5 }], [13, { ...REACH }], [22, { ...REACH }], [32, {}]),
         tick(f, t) { if (t !== 12) return; Snd.play('warp', .7); const d = f.dir;
-          M.spawn({ owner: f, x: f.x + d * 44, y: f.y - 62, vx: d * 14, vy: f.inp.y * 2, r: 17, life: 84, every: 22, hit: { d: 5.5, a: 42, b: 4.4, g: .045 },
+          M.spawn({ owner: f, x: f.x + d * 44, y: f.y - 62, vx: d * 14, vy: f.inp.y * 2, r: 17, life: 84, every: 22, hit: { d: 4.3, a: 42, b: 4.2, g: .034 },
             step(e) { if (e.t > 14 && e.t < 40) e.vx -= d * .95; if (e.t >= 40) { const a = Math.atan2(f.y - 60 - e.y, f.x - e.x), s = Math.min(16, 6 + (e.t - 40) * .4); e.vx = Math.cos(a) * s; e.vy = Math.sin(a) * s; if (Math.hypot(f.x - e.x, f.y - 60 - e.y) < 30) e.life = 0; } if (e.t % 2 === 0) FX.add({ x: e.x, y: e.y, c: f.c.ring, size: 5, life: 18 }); },
             draw(g, e, x, y) { glow(g, x, y, 42, f.c.ring, .7); ball(g, x, y, 15, '#d7d4ea'); for (const [a, b, r] of [[-5, -4, 3.4], [5, 3, 4], [-3, 7, 2.4]]) dot(g, x + a, y + b, r, '#a5a0c6'); } }); } },
       s: { dur: 38, trail: 'ftF', col: '#ffb58a', keys: K([0, {}], [8, TUCK], [12, { lean: -.9, head: .5, tf: 1.35, kf: 0, tb: .9, kb: 1.8, af: -1.5, ae: .2, bf: -.6, be: .3 }], [26, { lean: -.9, head: .5, tf: 1.35, kf: 0, tb: .9, kb: 1.8, af: -1.5, ae: .2, bf: -.6, be: .3 }], [38, {}]),
@@ -570,7 +570,7 @@ const HEROES = [
               g.globalCompositeOperation = 'source-over'; dot(g, 0, 0, r, '#04020c'); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); g.restore();
             },
             end(e) { Snd.play('ko'); M.shake = 30; M.flash = .85; for (const [r, c, w] of [[330, '#ffffff', 22], [260, f.c.ring, 16], [400, '#ffb58a', 10]]) FX.ring(e.x, e.y, r, c, 32, w); FX.burst(70, e.x, e.y, { c: [f.c.ring, '#ffb58a', '#ffffff', '#7a4dff'], s0: 4, s1: 22, size: 10, life: 46 });
-              for (const q of f.foes()) if (Math.hypot(q.x - e.x, q.y - 55 - e.y) < 215) q.takeHit(f, { d: 15, a: 52, b: 8, g: .13 }, sign(q.x - e.x), q.x, q.y - 55); } });
+              for (const q of f.foes()) if (Math.hypot(q.x - e.x, q.y - 55 - e.y) < 215) q.takeHit(f, { d: 13, a: 52, b: 7.6, g: .118 }, sign(q.x - e.x), q.x, q.y - 55); } });
         } },
     },
     ai: { range: 80, sig: (f, t) => Math.abs(t.x - f.x) < 460 && Math.abs(t.y - f.y) < 260 },

@@ -98,7 +98,7 @@
   @media (orientation: portrait) { .touch #rotate { display: grid; position: fixed; inset: 0; z-index: 9; place-content: center; justify-items: center; gap: 18px; text-align: center; background: #0f0826; font-size: 22px; font-weight: 700; padding: 30px; } #rotate i { width: 58px; height: 100px; border: 5px solid var(--gold); border-radius: 12px; animation: turn 2.2s ease-in-out infinite; } }
   @keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   /* ── modes ── */
-  #roster { grid-template-columns: repeat(7, 1fr); }
+  #roster { grid-template-columns: repeat(12, 1fr); gap: 7px; } .hero b { font-size: clamp(11px, 1.75vh, 17px); } .hero small { font-size: clamp(10px, 1.35vh, 13px); }
   .hero.locked { filter: saturate(.3); } .hero.locked b { letter-spacing: .1em; }
   .hang { font-size: 0 !important; } .hang::before { content: ""; display: block; width: 9vh; height: 6.4vh; background: var(--c); clip-path: polygon(30% 0, 42% 12%, 58% 12%, 70% 0, 100% 22%, 88% 46%, 78% 40%, 78% 100%, 22% 100%, 22% 40%, 12% 46%, 0 22%); }
   body:not(.teams) .team { display: none; } .team { background: var(--c); color: var(--ink); } .slot { min-height: 0; }
@@ -118,7 +118,7 @@
   #pMoves div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; } #pMoves span { opacity: .8; text-align: right; } #pMoves .lit { background: var(--gold); color: var(--ink); } #pMoves .lit span { opacity: 1; }
   .pbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; } .pbtns button { background: rgba(255, 255, 255, .12); padding: 6px 7px; font-size: 12px; font-weight: 600; text-align: left; } .pbtns button:hover { background: #4a3a86; }
   @media (max-height: 520px) {
-    #roster { grid-auto-rows: 118px; } .hang::before { width: 50px; height: 36px; } .stage canvas { height: 70px; }
+    #roster { grid-template-columns: repeat(8, 1fr); grid-auto-rows: 112px; } .hero b { font-size: 11.5px; } .hero small { font-size: 10px; } .hang::before { width: 50px; height: 36px; } .stage canvas { height: 70px; }
     #story, #wardrobe { padding-top: 10px; padding-bottom: 10px; } #sArt, #wArt { flex-basis: 40%; } .side { max-height: 100%; overflow: hidden auto; touch-action: pan-y; } .side h2 { font-size: 28px; } #sText { font-size: 14.5px; line-height: 1.42; } .wrow { margin-bottom: 8px; gap: 6px; } .wrow .opt { padding: .5em .8em; font-size: 13px; } #wStats { font-size: 12.5px; margin-bottom: 8px; } .unlocks:not(:empty) { margin: 8px 0; }
     .touch[data-screen=fight][data-mode=practice] #practice { top: 8px; width: 196px; font-size: 11px; padding: 5px 7px; pointer-events: none; } .touch #pMoves div { padding: 1px 4px; } .touch .pbtns { pointer-events: auto; gap: 4px; margin-top: 5px; } .touch .pbtns button { font-size: 10.5px; padding: 6px 5px; } .touch[data-mode=practice] #stickZone { height: 48%; }
   }
@@ -208,6 +208,7 @@
 <script src="js/rig.js"></script>
 <script src="js/heroes.js"></script>
 <script src="js/heroes2.js"></script>
+<script src="js/heroes4.js"></script>
 <script src="js/heroes3.js"></script>
 <script src="js/stages.js"></script>
 <script src="js/extras.js"></script>
